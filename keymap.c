@@ -265,6 +265,14 @@ keyrecord_t prev_records[PREV_KEYS_WINDOW_LENGTH] = { 0 };
 uint8_t prev_mods[PREV_KEYS_WINDOW_LENGTH] = { 0 };
 static uint8_t last_oneshot_mods = 0;
 
+// Whether this key is KC_SPC repeated by QK_REP and should type « _ »:
+// repeating an underscore (one-shot Shift + KC_SPC) or a repeated space.
+// Otherwise QK_REP + KC_SPC is the fzf Ctrl+T shortcut.
+static bool is_rep_space_underscore(uint16_t keycode) {
+    return keycode == KC_SPC && get_repeat_key_count() > 0
+        && (last_oneshot_mods || get_repeat_key_count() > 1);
+}
+
 uint16_t prev_keycode(uint8_t i) {
     return prev_records[i].keycode;
 }
@@ -513,7 +521,9 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
 #ifndef REPEAT_KEY_ENABLE
     process_repeat_key(keycode, record);
 #endif
-    process_caps_word(keycode, record);
+    // A repeated underscore is KC_SPC in the history, but it must not end
+    // caps word like a space would.
+    process_caps_word(is_rep_space_underscore(keycode) ? KC_UNDS : keycode, record);
     process_smart_square_brackets(keycode, record);
 
     const uint8_t mod_state = get_mods();
@@ -541,7 +551,7 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
                 retv = false;
                 break;
             } else if (get_repeat_key_count() > 0) {
-                if (last_oneshot_mods || get_repeat_key_count() > 1) {
+                if (is_rep_space_underscore(keycode)) {
                     tap_code16(KC_UNDS);
                 } else {
                     // Terminal commands like « vim path/to/file », « chd
