@@ -51,7 +51,7 @@
 // The second key must be pressed within ADAPTIVE_KEY_TERM milliseconds of the
 // last input activity for the adaptive key functionality to take effect.
 // Applies to adaptive swaps as well.
-#define ADAPTIVE_KEY_TERM 809
+#define ADAPTIVE_KEY_TERM 509
 
 // Shamelessly stolen mouse key settings from @pierrechevalier83 //
 
