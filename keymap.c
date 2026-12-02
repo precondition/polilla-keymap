@@ -1233,6 +1233,6 @@ const key_override_t *key_overrides[] = {
     &dot_key_override,
     &shift_ins_key_override,
     &backspace_key_override,
-    &minus_key_override
+    //&minus_key_override
 };
 #endif
