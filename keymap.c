@@ -362,7 +362,7 @@ static void process_repeat_key(uint16_t keycode, const keyrecord_t *record) {
                     case KC_TILDE:
                     case KC_GRAVE:
                     case KC_CIRCUMFLEX:
-                        tap_code(KC_SPACE);
+                        tap_code_delay(KC_SPACE, DEAD_KEY_TAP_DELAY);
                 }
             }
 
@@ -583,17 +583,17 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
              del_mods(MOD_MASK_SHIFT);
              del_oneshot_mods(MOD_MASK_SHIFT);
              if (base_dead_keys) {
-                tap_code(KC_GRV);
+                tap_code_delay(KC_GRV, DEAD_KEY_TAP_DELAY);
                 wait_ms(KEY_SEQ_DELAY);
              } else {
-                 tap_code16(ALGR(KC_GRV));
+                 tap_code16_delay(ALGR(KC_GRV), DEAD_KEY_TAP_DELAY);
                  // If I am on US Intl. with AltGr dead keys, that means I am
                  // typically on Linux, so I do not need to add a
                  // `wait_ms(KEY_SEQ_DELAY)` to please Remote Desktop.
              }
              set_mods(mod_state);
              set_oneshot_mods(oneshot_mod_state);
-             tap_code(KC_A);
+             tap_code_delay(KC_A, DEAD_KEY_TAP_DELAY);
          }
          retv = false;
          break;
@@ -603,14 +603,14 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
              del_mods(MOD_MASK_SHIFT);
              del_oneshot_mods(MOD_MASK_SHIFT);
              if (base_dead_keys) {
-                 tap_code(KC_GRV);
+                 tap_code_delay(KC_GRV, DEAD_KEY_TAP_DELAY);
                  wait_ms(KEY_SEQ_DELAY);
              } else {
-                 tap_code16(ALGR(KC_GRV));
+                 tap_code16_delay(ALGR(KC_GRV), DEAD_KEY_TAP_DELAY);
              }
              set_mods(mod_state);
              set_oneshot_mods(oneshot_mod_state);
-             tap_code(KC_E);
+             tap_code_delay(KC_E, DEAD_KEY_TAP_DELAY);
          }
          retv = false;
          break;
@@ -724,9 +724,9 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
 
     case C_BRQOT:
         if (record->event.pressed) {
-            tap_code16(KC_DOUBLE_QUOTE);
+            tap_code16_delay(KC_DOUBLE_QUOTE, DEAD_KEY_TAP_DELAY);
             if (base_dead_keys) {
-                tap_code(KC_SPACE);
+                tap_code_delay(KC_SPACE, DEAD_KEY_TAP_DELAY);
             }
             tap_code(KC_RIGHT_BRACKET);
         }
@@ -773,9 +773,9 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
     case B_HORIZ:
         if (record->event.pressed) {
             tap_code16(TMUX_PREFIX_KEY);
-            tap_code16(KC_DOUBLE_QUOTE);
+            tap_code16_delay(KC_DOUBLE_QUOTE, DEAD_KEY_TAP_DELAY);
             if (base_dead_keys) {
-                tap_code(KC_SPACE);
+                tap_code_delay(KC_SPACE, DEAD_KEY_TAP_DELAY);
             }
         }
         retv = false;
@@ -999,18 +999,18 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
     case QOTPAST:
         // Quoted paste.
         if (record->event.pressed) {
-            tap_code(KC_QUOTE);
+            tap_code_delay(KC_QUOTE, DEAD_KEY_TAP_DELAY);
             wait_ms(KEY_SEQ_DELAY);
             if (base_dead_keys) {
-                tap_code(KC_SPACE);
+                tap_code_delay(KC_SPACE, DEAD_KEY_TAP_DELAY);
                 wait_ms(KEY_SEQ_DELAY);
             }
             tap_code16(S(KC_INS));
             wait_ms(KEY_SEQ_DELAY);
-            tap_code(KC_QUOTE);
+            tap_code_delay(KC_QUOTE, DEAD_KEY_TAP_DELAY);
             wait_ms(KEY_SEQ_DELAY);
             if (base_dead_keys) {
-                tap_code(KC_SPACE);
+                tap_code_delay(KC_SPACE, DEAD_KEY_TAP_DELAY);
             }
         }
         retv = false;
@@ -1161,7 +1161,7 @@ void post_process_record_user(uint16_t keycode, keyrecord_t *record) {
         case KC_GRAVE:
         case KC_CIRCUMFLEX:
             if (base_dead_keys && record->event.pressed) {
-                tap_code(KC_SPACE);
+                tap_code_delay(KC_SPACE, DEAD_KEY_TAP_DELAY);
             }
             break;
     }
