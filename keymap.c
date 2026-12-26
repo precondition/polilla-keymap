@@ -996,21 +996,23 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
 #ifdef CONSOLE_ENABLE
     // Printed last so that last_summoned_keycode is what this key summoned.
     // The layers and mods are those from when the key event came in.
-    const bool is_combo = record->event.type == COMBO_EVENT;
-    // Two calls because get_keycode_string() returns a pointer to a single
-    // static buffer: with both in one call, both %s print the same string.
-    uprintf("0x%04X\t%u\t%u\t0x%lX\t%u\t0x%02X\t0x%02X\t%u\t%s\t",
-         keycode,
-         is_combo ? 254 : record->event.key.row,
-         is_combo ? 254 : record->event.key.col,
-         console_layer_state,
-         record->event.pressed,
-         mod_state,
-         oneshot_mod_state,
-         record->tap.count,
-         get_keycode_string(keycode)
-         );
-    uprintf("%s\n", get_keycode_string(last_summoned_keycode));
+    if (!base_dead_keys) {
+        const bool is_combo = record->event.type == COMBO_EVENT;
+        // Two calls because get_keycode_string() returns a pointer to a single
+        // static buffer: with both in one call, both %s print the same string.
+        uprintf("0x%04X\t%u\t%u\t0x%lX\t%u\t0x%02X\t0x%02X\t%u\t%s\t",
+             keycode,
+             is_combo ? 254 : record->event.key.row,
+             is_combo ? 254 : record->event.key.col,
+             console_layer_state,
+             record->event.pressed,
+             mod_state,
+             oneshot_mod_state,
+             record->tap.count,
+             get_keycode_string(keycode)
+             );
+        uprintf("%s\n", get_keycode_string(last_summoned_keycode));
+    }
 #endif
 
     return retv;
