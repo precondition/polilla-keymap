@@ -1153,6 +1153,11 @@ void post_process_record_user(uint16_t keycode, keyrecord_t *record) {
         case KC_GRAVE:
         case KC_CIRCUMFLEX:
             if (base_dead_keys && record->event.pressed) {
+                // Release the dead key before the space: some apps (e.g.
+                // modern Word comments) mangle the space if it is typed
+                // while the dead key is still held down. The physical
+                // release later does nothing.
+                unregister_code16(keycode);
                 tap_code_delay(KC_SPACE, DEAD_KEY_TAP_DELAY);
             }
             break;
