@@ -740,6 +740,8 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
     }
 
     case C_CDILA:
+    case E_ACUTE:
+    {
         // A simple `ALGR(KC_COMMA)` alias may go too fast for Remote Desktop
         // Protocol on Windows, so it works better to override the keycode in
         // order to add a `wait_ms` between the modifier press and the comma
@@ -748,30 +750,18 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
         // because that only increases the time between the press and release
         // of the same keycode without affecting the delay between the events
         // of two different keycodes.
+        const uint8_t letter = GET_TAP_KC(keycode);
         if (record->event.pressed) {
             register_weak_mods(MOD_BIT(KC_RALT));
             wait_ms(KEY_SEQ_DELAY);
-            register_code(KC_COMMA);
+            register_code(letter);
         } else {
-            unregister_code(KC_COMMA);
+            unregister_code(letter);
             unregister_weak_mods(MOD_BIT(KC_RALT));
         }
         retv = false;
         break;
-
-
-    case E_ACUTE:
-        // See C_CDILA comment.
-        if (record->event.pressed) {
-            register_weak_mods(MOD_BIT(KC_RALT));
-            wait_ms(KEY_SEQ_DELAY);
-            register_code(KC_E);
-        } else {
-            unregister_code(KC_E);
-            unregister_weak_mods(MOD_BIT(KC_RALT));
-        }
-        retv = false;
-        break;
+    }
 
     // Toggle `base_dead_keys` dynamically at runtime.
     case BDED_TOG:
