@@ -570,7 +570,8 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
         retv = true;
         break;
 
-     case A_GRAVE:
+     case A_GRAVE:  // Àà
+     case E_GRAVE:  // Èè
          if (record->event.pressed) {
              del_mods(MOD_MASK_SHIFT);
              del_oneshot_mods(MOD_MASK_SHIFT);
@@ -585,24 +586,7 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
              }
              set_mods(mod_state);
              set_oneshot_mods(oneshot_mod_state);
-             tap_code_delay(KC_A, DEAD_KEY_TAP_DELAY);
-         }
-         retv = false;
-         break;
-
-     case E_GRAVE:
-         if (record->event.pressed) {
-             del_mods(MOD_MASK_SHIFT);
-             del_oneshot_mods(MOD_MASK_SHIFT);
-             if (base_dead_keys) {
-                 tap_code_delay(KC_GRV, DEAD_KEY_TAP_DELAY);
-                 wait_ms(KEY_SEQ_DELAY);
-             } else {
-                 tap_code16_delay(ALGR(KC_GRV), DEAD_KEY_TAP_DELAY);
-             }
-             set_mods(mod_state);
-             set_oneshot_mods(oneshot_mod_state);
-             tap_code_delay(KC_E, DEAD_KEY_TAP_DELAY);
+             tap_code_delay(keycode == A_GRAVE ? KC_A : KC_E, DEAD_KEY_TAP_DELAY);
          }
          retv = false;
          break;
