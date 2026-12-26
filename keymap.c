@@ -704,114 +704,29 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
 
 
 
-    // tmux window navigation
-    case B_CREAT:
+    // tmux windows, panes, copy mode, paste buffer and zoom
+    case TMUX_START ... TMUX_END:
         if (record->event.pressed) {
+            static const uint16_t tmux_keys[] = {
+                [B_CREAT - TMUX_START] = KC_C,
+                [B_PREV  - TMUX_START] = KC_P,
+                [B_NEXT  - TMUX_START] = KC_N,
+                [B_VERT  - TMUX_START] = KC_PERCENT,
+                [B_HORIZ - TMUX_START] = KC_DOUBLE_QUOTE,
+                [B_UP    - TMUX_START] = KC_UP,
+                [B_LEFT  - TMUX_START] = KC_LEFT,
+                [B_DOWN  - TMUX_START] = KC_DOWN,
+                [B_RIGHT - TMUX_START] = KC_RIGHT,
+                [B_PASTE - TMUX_START] = KC_RIGHT_BRACKET,
+                [B_CPY_M - TMUX_START] = KC_LEFT_BRACKET,
+                [B_ZOOM  - TMUX_START] = KC_Z,
+                [B_CLOSE - TMUX_START] = KC_X,
+            };
             tap_code16(TMUX_PREFIX_KEY);
-            tap_code(KC_C);
-        }
-        retv = false;
-        break;
-
-    case B_PREV:
-        if (record->event.pressed) {
-            tap_code16(TMUX_PREFIX_KEY);
-            tap_code(KC_P);
-        }
-        retv = false;
-        break;
-
-    case B_NEXT:
-        if (record->event.pressed) {
-            tap_code16(TMUX_PREFIX_KEY);
-            tap_code(KC_N);
-        }
-        retv = false;
-        break;
-
-    // tmux pane navigation
-    case B_VERT:
-        if (record->event.pressed) {
-            tap_code16(TMUX_PREFIX_KEY);
-            tap_code16(KC_PERCENT);
-        }
-        retv = false;
-        break;
-
-    case B_HORIZ:
-        if (record->event.pressed) {
-            tap_code16(TMUX_PREFIX_KEY);
-            tap_code16_delay(KC_DOUBLE_QUOTE, DEAD_KEY_TAP_DELAY);
-            if (base_dead_keys) {
+            tap_code16_delay(tmux_keys[keycode - TMUX_START], keycode == B_HORIZ ? DEAD_KEY_TAP_DELAY : 0);
+            if (keycode == B_HORIZ && base_dead_keys) {
                 tap_code_delay(KC_SPACE, DEAD_KEY_TAP_DELAY);
             }
-        }
-        retv = false;
-        break;
-
-    case B_UP:
-        if (record->event.pressed) {
-            tap_code16(TMUX_PREFIX_KEY);
-            tap_code(KC_UP);
-        }
-        retv = false;
-        break;
-
-    case B_LEFT:
-        if (record->event.pressed) {
-            tap_code16(TMUX_PREFIX_KEY);
-            tap_code(KC_LEFT);
-        }
-        retv = false;
-        break;
-
-    case B_DOWN:
-        if (record->event.pressed) {
-            tap_code16(TMUX_PREFIX_KEY);
-            tap_code(KC_DOWN);
-        }
-        retv = false;
-        break;
-
-    case B_RIGHT:
-        if (record->event.pressed) {
-            tap_code16(TMUX_PREFIX_KEY);
-            tap_code(KC_RIGHT);
-        }
-        retv = false;
-        break;
-
-    // tmux copy mode and paste buffer
-    case B_PASTE:
-        if (record->event.pressed) {
-            tap_code16(TMUX_PREFIX_KEY);
-            tap_code(KC_RIGHT_BRACKET);
-        }
-        retv = false;
-        break;
-
-    case B_CPY_M:
-        if (record->event.pressed) {
-            tap_code16(TMUX_PREFIX_KEY);
-            tap_code(KC_LEFT_BRACKET);
-        }
-        retv = false;
-        break;
-
-    // tmux zoom
-    case B_ZOOM:
-        if (record->event.pressed) {
-            tap_code16(TMUX_PREFIX_KEY);
-            tap_code(KC_Z);
-        }
-        retv = false;
-        break;
-
-    // tmux clone pane
-    case B_CLOSE:
-        if (record->event.pressed) {
-            tap_code16(TMUX_PREFIX_KEY);
-            tap_code(KC_X);
         }
         retv = false;
         break;

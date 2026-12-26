@@ -129,8 +129,9 @@ enum custom_keycodes {
     // "]
     C_BRQOT,
     // "QMK Version"
+    TMUX_START,
     // tmux window navigation
-    B_CREAT,
+    B_CREAT = TMUX_START,
     B_PREV,
     B_NEXT,
     // tmux pane navigation
@@ -147,6 +148,7 @@ enum custom_keycodes {
     B_ZOOM,
     // tmux close pane
     B_CLOSE,
+    TMUX_END = B_CLOSE,
     // Useful dead keys for French
     //  Dead circumflex
     //  The same as KC_CIRCUMFLEX on US intl but setting it as a separate
