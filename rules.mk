@@ -19,6 +19,9 @@ SPACE_CADET_ENABLE = no
 
 CFLAGS += -save-temps=obj
 
+# Show the flash and RAM usage: QMK only does it on AVR.
+EXTRALDFLAGS += -Wl,--print-memory-usage
+
 # Load the necessary external C files if and only if
 # the associated config option has been enabled
 ifeq ($(strip $(COMBO_ENABLE)), yes)
