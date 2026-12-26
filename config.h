@@ -23,6 +23,8 @@
 #if !defined(NO_PRINT) && !defined(CONSOLE_ENABLE)
 #define NO_PRINT
 #endif // !NO_PRINT
+// Strip away all prints except `uprintf`
+#define USER_PRINT
 
 // Disable hardware lock switches support to free up space
 #undef LOCKING_SUPPORT_ENABLE
