@@ -894,6 +894,20 @@ void process_magic_key_right(void) {
              * alleviate the « <MAGIC_L>␣ » SFB. The « <MAGIC_L>_␣ » SFS cannot be
              * bypassed though.
              */
+            if (last_summoned_keycode == KC_C && (prev_keycode(1) == KC_S || prev_keycode(1) == HOME_S)) {
+                // rationale: avoid redirect and typos.
+                // ngram: « scr » (TODO%)
+                // examples: « script »,  « scroll »,  « describe »,  « subscribe »
+                /*
+                 * S MAGIC_L R is a redirect which I often mistyped as « srr ».
+                 * This takes precedence over « sc␣ » (« misc␣ », « desc␣ »).
+                 * Not for « screen »: S MAGIC_L R MAGIC_R gives « scree »
+                 * without a right thumb SFB.
+                 */
+                tap_code(KC_R);
+                last_summoned_keycode = KC_R;
+                break;
+            }
             switch (last_summoned_keycode) {
                 case KC_SPACE:
                     if (prev_keycode(1) == KC_G && has_summoned_git) {
