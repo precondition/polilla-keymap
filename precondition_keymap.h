@@ -102,10 +102,12 @@ enum layer_names {
 enum custom_keycodes {
     ARROW_R = SAFE_RANGE,
     // g navigation to move through screen lines in Vim
-    G_DOWN,
+    G_NAV_START,
+    G_DOWN = G_NAV_START,
     G_UP,
     G_HOME,
     G_END,
+    G_NAV_END = G_END,
     // « French quotation marks »
     GUILL_R,
     GUILL_L,

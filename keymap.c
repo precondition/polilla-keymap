@@ -623,49 +623,25 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
       retv = false;
       break;
 
-    case G_DOWN:
+    case G_NAV_START ... G_NAV_END:
+    {
+        static const uint8_t g_keys[] = {
+            [G_DOWN - G_NAV_START] = KC_J,
+            [G_UP   - G_NAV_START] = KC_K,
+            [G_HOME - G_NAV_START] = KC_0,
+            [G_END  - G_NAV_START] = KC_END,
+        };
+        const uint8_t g_key = g_keys[keycode - G_NAV_START];
         if (record->event.pressed) {
             register_code(KC_G);
-            register_code(KC_J);
+            register_code(g_key);
         } else {
             unregister_code(KC_G);
-            unregister_code(KC_J);
+            unregister_code(g_key);
         }
         retv = false;
         break;
-
-    case G_UP:
-        if (record->event.pressed) {
-            register_code(KC_G);
-            register_code(KC_K);
-        } else {
-            unregister_code(KC_G);
-            unregister_code(KC_K);
-        }
-        retv = false;
-        break;
-
-    case G_HOME:
-        if (record->event.pressed) {
-            register_code(KC_G);
-            register_code(KC_0);
-        } else {
-            unregister_code(KC_G);
-            unregister_code(KC_0);
-        }
-        retv = false;
-        break;
-
-    case G_END:
-        if (record->event.pressed) {
-            register_code(KC_G);
-            register_code(KC_END);
-        } else {
-            unregister_code(KC_G);
-            unregister_code(KC_END);
-        }
-        retv = false;
-        break;
+    }
 
     case GUILL_L:
         if (record->event.pressed) {
