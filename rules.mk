@@ -8,6 +8,7 @@ REPEAT_KEY_ENABLE = yes
 
 # Space savings
 LTO_ENABLE = yes
+EEPROM_DRIVER = transient
 BOOTMAGIC_ENABLE = no
 CONSOLE_ENABLE = no
 COMMAND_ENABLE = no
