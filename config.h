@@ -36,6 +36,11 @@
 // which ignores very short Caps Lock taps; Linux is fine with a short delay.
 #define TAP_HOLD_CAPS_DELAY 10
 
+// Double tap one-shot Shift to turn on caps word. Same name as the option of
+// QMK's Caps Word, but it is for the custom caps word of keymap.c: it works with
+// both one-shot Shifts and without time limit between the taps.
+#define DOUBLE_TAP_SHIFT_TURNS_ON_CAPS_WORD
+
 // Save space on native repeat key feature.
 #define NO_ALT_REPEAT_KEY
 

@@ -522,6 +522,7 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
         break;
 
 
+#ifdef DOUBLE_TAP_SHIFT_TURNS_ON_CAPS_WORD
     case OS_LSFT:
     case OS_RSFT:
         // Double tap one-shot shift to enable caps word.
@@ -532,6 +533,7 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
         }
         retv = true;
         break;
+#endif
 
     case MAGIC_L:
         if (record->tap.count > 0) {
