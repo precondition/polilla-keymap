@@ -117,7 +117,7 @@ enum custom_keycodes {
     // {<enter>
     O_BRACE,
     C_BRACE, // unused
-    CAPS_WORD_LOCK,
+    CAPS_WORD_LOCK, // unused
     // "Opening Bracket-Quote"
     // Macro for
     // ["

@@ -170,7 +170,6 @@ static void process_caps_word(uint16_t keyc, const keyrecord_t *record) {
             break;
 
         // Keycodes that enable caps word but shouldn't get shifted
-        case CAPS_WORD_LOCK:
         case DED_CIR:
         case DED_UML:
         case KC_BSPC:
@@ -321,18 +320,6 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
     __attribute__((unused)) bool has_summoned = false;
     bool retv = true;
     switch (keycode) {
-
-    case CAPS_WORD_LOCK:
-        // Toggle `caps_word_on`
-        if (record->event.pressed) {
-            if (caps_word_on) {
-                caps_word_disable();
-            } else {
-                caps_word_enable();
-            }
-        }
-        retv = false;
-        break;
 
     case KC_SPC:
         if (record->event.pressed) {
@@ -843,7 +830,7 @@ KEYCODE_STRING_NAMES_USER(
     KEYCODE_STRING_NAME(A_GRAVE),
     //KEYCODE_STRING_NAME(REPEAT),
     KEYCODE_STRING_NAME(O_BRACE),
-    KEYCODE_STRING_NAME(CAPS_WORD_LOCK),
+    //KEYCODE_STRING_NAME(CAPS_WORD_LOCK),
     KEYCODE_STRING_NAME(O_BRQOT),
     KEYCODE_STRING_NAME(C_BRQOT),
     KEYCODE_STRING_NAME(B_CREAT),
