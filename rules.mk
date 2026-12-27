@@ -1,3 +1,6 @@
+# Copyright 2021 precondition
+# SPDX-License-Identifier: GPL-2.0-or-later
+
 COMBO_ENABLE = yes
 MOUSEKEY_ENABLE = yes
 NKRO_ENABLE = no

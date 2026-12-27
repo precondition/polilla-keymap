@@ -1,3 +1,6 @@
+// Copyright 2026 precondition
+// SPDX-License-Identifier: GPL-2.0-or-later
+
 static keypos_t get_closest_home_keypos(const keypos_t keypos) {
     /*  Matrix for polilla:
      *              ┌──┐┌──┐┌──┐              ┌──┐┌──┐┌──┐

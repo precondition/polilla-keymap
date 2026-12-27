@@ -1,3 +1,6 @@
+// Copyright 2026 precondition
+// SPDX-License-Identifier: GPL-2.0-or-later
+
 // Prints the keylogs on the console. It writes directly with sendchar() because
 // uprintf() costs more than 1 kB.
 #include "key_log.h"
