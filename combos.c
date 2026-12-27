@@ -46,7 +46,7 @@ void process_combo_event(uint16_t combo_index, bool pressed) {
     uint8_t idx = 0;
     uint16_t combo_keycode;
     while (!base_dead_keys && (combo_keycode = pgm_read_word(&combo->keys[idx])) != COMBO_END) {
-        uprintf("0x%04X\t%u\t%u\t0x%lX\t%u\t0x%02X\t0x%02X\t0\t%s\n",
+        uprintf("0x%04X\t%u\t%u\t0x%lX\t%u\t0x%02X\t0x%02X\t0\t%s\t\n",
             combo_keycode,
             254,
             254,
