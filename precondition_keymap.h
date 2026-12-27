@@ -7,7 +7,6 @@ enum layer_names {
     _GAMING,
     _SYM,
     _NAV,
-    _NAV2,
     _NAV3,
     _NAV_OVER,
     _NUM_OVER,

@@ -48,15 +48,6 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
                          GAMING,_______,_______,_______,_______, KC_BRID,_______,_______,_______,_______
   ),
 
-    [_NAV2] = LAYOUT(
-        _______,_______,_______,_______,_______,_______,                 _______,_______,_______,_______,_______,_______,
-        KC_X   , KC_4  , KC_2  , KC_3  , KC_1  , KC_5  ,                 KC_6   , KC_0  , KC_8  , KC_9  , KC_7  ,KC_MINS,
-        _______,OS_LGUI,OS_LALT,OS_LSFT,OS_LCTL,_______,                 KC_LEFT,KC_DOWN, KC_UP ,KC_RGHT,KC_HOME, KC_END,
-        _______,DOWN4  ,  DOWN2, DOWN3 , DOWN1 , DOWN5 ,_______, _______,  UP5  , UP1   ,  UP3  ,  UP2  ,  UP4  ,_______,
-
-                        _______,_______,_______,_______,_______, TG(_NAV2) ,_______,_______,_______,_______
-    ),
-
     [_NAV3] = LAYOUT(
         _______,_______,_______,_______,_______,_______,                 _______,_______,_______,_______,_______,_______,
         KC_LPRN, KC_X  , KC_P9 , KC_P8 , KC_P7 ,KC_RPRN,                 _______,KC_PGUP, KC_UP ,KC_PGDN,KC_PLUS,KC_MINS,
