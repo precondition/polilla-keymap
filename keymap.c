@@ -635,31 +635,6 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
         retv = true;
         break;
 
-    case LALT:
-        if (record->event.pressed) {
-            register_code(KC_LALT);
-        } else {
-            unregister_code(KC_LALT);
-        }
-        retv = false;
-        break;
-
-    case DOWN1 ... DOWN5:
-        if (record->event.pressed) {
-            tap_code(KC_1 + (keycode - DOWN1));
-            tap_code(KC_DOWN);
-        }
-        retv = false;
-        break;
-
-    case UP1 ... UP5:
-        if (record->event.pressed) {
-            tap_code(KC_1 + (keycode - UP1));
-            tap_code(KC_UP);
-        }
-        retv = false;
-        break;
-
     case QOTPAST:
         // Quoted paste.
         if (record->event.pressed) {

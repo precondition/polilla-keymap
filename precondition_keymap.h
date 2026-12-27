@@ -154,20 +154,6 @@ enum custom_keycodes {
     BDED_TOG,
     // Right magic key.
     MAGIC_R,
-    // Literally just KC_LALT but without all the special handling that OSL &
-    // co. do with modifier keys.
-    LALT,
-    NAV_OV,
-    DOWN1,
-    DOWN2,
-    DOWN3,
-    DOWN4,
-    DOWN5,
-    UP1,
-    UP2,
-    UP3,
-    UP4,
-    UP5,
     // Quoted paste.
     // Especially useful to paste Windows-style backslash file paths in a MSYS
     // terminal.
