@@ -356,55 +356,6 @@ static void process_repeat_key(uint16_t keycode, const keyrecord_t *record) {
 }
 #endif
 
-static int in_smart_square_brackets = 0;
-static bool in_smart_quoted_square_brackets = false;
-static void process_smart_square_brackets(uint16_t keycode, keyrecord_t* record) {
-    /* Automatically closes square brackets and (most importantly) moves the
-     * cursor forward, outside of the brackets. */
-    if (in_smart_square_brackets < 1 || !record->event.pressed) {
-        return;
-    }
-
-    const uint8_t mod_state = get_mods();
-    const uint8_t oneshot_mod_state = get_oneshot_mods();
-
-    if (keycode == KC_SPACE && last_oneshot_mods & MOD_MASK_SHIFT) {
-        return;  // do not break on underscore.
-    }
-
-    switch (keycode) {
-        case KC_SPACE:
-        case KC_ENTER:
-        case HOMERET:
-        case KC_DOT:
-        case KC_COMMA:
-        case KC_ESC:
-            del_mods(MOD_MASK_SHIFT);
-            del_oneshot_mods(MOD_MASK_SHIFT);
-            if (in_smart_quoted_square_brackets) {
-                tap_code16(KC_DOUBLE_QUOTE);
-                in_smart_quoted_square_brackets = false;
-            }
-            for (; in_smart_square_brackets > 0; --in_smart_square_brackets) {
-                tap_code(KC_RIGHT_BRACKET);
-            }
-            set_mods(mod_state);
-            set_oneshot_mods(oneshot_mod_state);
-            break;
-
-        case KC_QUOTE:
-            in_smart_quoted_square_brackets = !in_smart_quoted_square_brackets;
-            break;
-
-        case KC_BACKSPACE:
-            if (prev_keycode(0) == O_BRQOT) {
-                in_smart_square_brackets -= 1;
-            }
-            break;
-
-    }
-}
-
 static bool is_letter_keycode(uint16_t keycode) {
     switch (keycode & 0xFF) {
         case KC_A ... KC_Z:
@@ -462,7 +413,6 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
     // A repeated underscore is KC_SPC in the history, but it must not end
     // caps word like a space would.
     process_caps_word(is_rep_space_underscore(keycode) ? KC_UNDS : keycode, record);
-    process_smart_square_brackets(keycode, record);
 
     const uint8_t mod_state = get_mods();
     const uint8_t oneshot_mod_state = get_oneshot_mods();
@@ -597,32 +547,6 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
         }
         retv = false;
         break;
-
-    case O_BRQOT:
-        if (record->event.pressed) {
-            tap_code(KC_LEFT_BRACKET);
-            in_smart_square_brackets += 1;
-            //tap_code16(KC_DOUBLE_QUOTE);
-            //if (base_dead_keys) {
-            //    tap_code(KC_SPACE);
-            //}
-        }
-        retv = false;
-        break;
-
-    case C_BRQOT:
-        if (record->event.pressed) {
-            tap_code16_delay(KC_DOUBLE_QUOTE, DEAD_KEY_TAP_DELAY);
-            if (base_dead_keys) {
-                tap_code_delay(KC_SPACE, DEAD_KEY_TAP_DELAY);
-            }
-            tap_code(KC_RIGHT_BRACKET);
-        }
-        retv = false;
-        break;
-
-
-
 
     // tmux windows, panes, copy mode, paste buffer and zoom
     case TMUX_START ... TMUX_END:
