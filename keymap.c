@@ -547,7 +547,7 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
             if (record->event.pressed) {
                 // TODO: refactor.
                 if (get_repeat_key_count() > 0) {
-                    tap_code(last_summoned_keycode);
+                    summon_key(last_summoned_keycode);
                 } else {
                     process_magic_key_left();
                 }
@@ -563,7 +563,7 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
     case MAGIC_R:
         if (record->event.pressed) {
             if (get_repeat_key_count() > 0) {
-                tap_code(last_summoned_keycode);
+                summon_key(last_summoned_keycode);
             } else {
                 process_magic_key_right();
             }
