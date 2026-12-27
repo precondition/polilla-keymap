@@ -379,6 +379,9 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
 
     const uint8_t mod_state = get_mods();
     const uint8_t oneshot_mod_state = get_oneshot_mods();
+    // Only for the logs: last_summoned_keycode cannot be reset after each key
+    // event because the magic rules read it during the next ones.
+    __attribute__((unused)) bool has_summoned = false;
     bool retv = true;
     switch (keycode) {
 
@@ -615,6 +618,7 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
                 } else {
                     process_magic_key_left();
                 }
+                has_summoned = true;
                 process_caps_word(last_summoned_keycode, record);
             }
             retv = false;
@@ -630,6 +634,7 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
             } else {
                 process_magic_key_right();
             }
+            has_summoned = true;
             process_caps_word(last_summoned_keycode, record);
         }
         retv = true;
@@ -668,6 +673,7 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
                 const uint16_t alt_keycode = keycode == KC_P ? KC_K : KC_P;
                 tap_code(alt_keycode);
                 last_summoned_keycode = alt_keycode;
+                has_summoned = true;
                 // Let the magic rules see the swapped key rather than the
                 // one pressed.
                 set_last_keycode(alt_keycode);
@@ -690,6 +696,7 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
             const uint16_t alt_keycode = keycode == KC_X ? KC_Y : KC_X;
             tap_code(alt_keycode);
             last_summoned_keycode = alt_keycode;
+            has_summoned = true;
             // Let the magic rules see the swapped key rather than the one
             // pressed.
             set_last_keycode(alt_keycode);
@@ -743,6 +750,7 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
             if (should_type_n_after_l_vowel(record)) {
                 laeder_keycode = KC_N;
                 last_summoned_keycode = KC_N;
+                has_summoned = true;
                 // Let the magic rules see « n » rather than LAEDER.
                 set_last_keycode(KC_N);
             } else {
@@ -802,7 +810,7 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
              record->tap.count,
              get_keycode_string(keycode)
              );
-        uprintf("%s\n", get_keycode_string(last_summoned_keycode));
+        uprintf("%s\n", has_summoned ? get_keycode_string(last_summoned_keycode) : "KC_NO");
     }
 #endif
 
