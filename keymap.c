@@ -356,43 +356,6 @@ static void process_repeat_key(uint16_t keycode, const keyrecord_t *record) {
 }
 #endif
 
-// Sorted from highest on the layer stack to lowest.
-static const unsigned int overlay_layers[] = { _OSMS_OVER, _NUM_OVER, _NAV_OVER };
-#define NUM_OVERLAY_LAYERS (sizeof(overlay_layers) / sizeof(*overlay_layers))
-
-static void process_layer_auto_leave(uint16_t keycode, keyrecord_t* record) {
-    if (!record->event.pressed || keycode == NUM_OV || keycode == NAV_OV) {
-        return;
-    }
-
-    const unsigned int topmost_layer_for_key = layer_switch_get_layer(record->event.key);
-
-    const bool is_mod_tap = QK_MOD_TAP <= keycode && keycode <= QK_MOD_TAP_MAX;
-    const bool is_oneshot_mod = QK_ONE_SHOT_MOD <= keycode && keycode <= QK_ONE_SHOT_MOD_MAX;
-    const bool is_held_dual_role_mod = record->tap.count == 0 && (is_mod_tap || is_oneshot_mod);
-
-    for (int i = 0; i < NUM_OVERLAY_LAYERS; ++i) {
-        if (IS_LAYER_OFF(overlay_layers[i])) { continue; }
-        // KC_NO is the layer cancel key (reports nothing to the host OS).
-        // Use `<` instead of `!=` to support stacked overlays.
-        if (keycode == KC_NO || (topmost_layer_for_key < overlay_layers[i] && !is_held_dual_role_mod)) {
-            layer_off(overlay_layers[i]);
-        }
-        if (keycode == HOMERET && record->tap.count > 0) {
-            // RCTL_T(KC_ENTER) or LCTL_T(KC_ENTER) may appear on the overlay
-            // layers but tapping it should still auto-leave the layer.
-            // However, holding the mod-tap should keep the layer on.
-            layer_off(overlay_layers[i]);
-        }
-        if (overlay_layers[i] == _NUM_OVER) {
-            // Directly leave NUM overlay if the number is part of a keyboard shortcut.
-            if (KC_1 <= keycode && keycode <= KC_0 && (get_mods() || get_oneshot_mods() || last_oneshot_mods)) {
-                layer_off(overlay_layers[i]);
-            }
-        }
-    }
-}
-
 static int in_smart_square_brackets = 0;
 static bool in_smart_quoted_square_brackets = false;
 static void process_smart_square_brackets(uint16_t keycode, keyrecord_t* record) {
@@ -785,22 +748,6 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
         retv = true;
         break;
 
-    case NAV_OV:
-        if (record->event.pressed) {
-            layer_on(_NAV_OVER);
-            layer_on(_NUM_OVER);
-            layer_on(_OSMS_OVER);
-        }
-        retv = false;
-        break;
-
-    case NUM_OV:
-        // Do not disable the layer when releasing the key.
-        // There is another mechanism in place to leave the layer (the
-        // overlay auto-leave).
-        retv = record->event.pressed;
-        break;
-
     case LALT:
         if (record->event.pressed) {
             register_code(KC_LALT);
@@ -1005,7 +952,6 @@ void post_process_record_user(uint16_t keycode, keyrecord_t *record) {
         clear_oneshot_layer_state(ONESHOT_PRESSED);
         last_summoned_keycode = KC_NO;
     }
-    process_layer_auto_leave(keycode, record);
     switch (keycode) {
         case KC_QUOTE:
         case KC_DOUBLE_QUOTE:
