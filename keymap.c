@@ -120,12 +120,6 @@ void caps_word_disable(void) {
     }
 }
 
-inline uint8_t get_tap_kc(uint16_t dual_role_key) {
-    // Used to extract the basic tapping keycode from a dual-role key.
-    // Example: get_tap_kc(MT(MOD_RSFT, KC_E)) == KC_E
-    return dual_role_key & 0xFF;
-}
-
 static void process_caps_word(uint16_t keyc, const keyrecord_t *record) {
     // Nothing to process if caps_word isn't on
     if (!caps_word_on) { return; }
@@ -148,7 +142,7 @@ static void process_caps_word(uint16_t keyc, const keyrecord_t *record) {
             // Earlier return if this has not been considered tapped yet
             if (record->tap.count == 0) { return; }
             // Get the base tapping keycode of a mod- or layer-tap key
-            keycode = get_tap_kc(keycode);
+            keycode = GET_TAP_KC(keycode);
             break;
 
     }
