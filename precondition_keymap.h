@@ -111,7 +111,7 @@ enum custom_keycodes {
     E_GRAVE,
     A_GRAVE,
     COUTLN, // unused
-    REPEAT,
+    REPEAT, // unused, see QK_REP
     // "Opening brace"
     // Macro for
     // {<enter>
@@ -200,10 +200,6 @@ keypos_t prev_keypos(uint8_t i);
 
 void process_magic_key_left(void);
 void process_magic_key_right(void);
-
-#ifdef REPEAT_KEY_ENABLE
-#define REPEAT QK_REP
-#endif
 
 bool base_dead_keys;
 

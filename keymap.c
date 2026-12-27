@@ -10,6 +10,10 @@
 // All custom keycodes and aliases can be found in precondition_keymap.h
 #include "precondition_keymap.h"
 
+#ifndef REPEAT_KEY_ENABLE
+#    error "This keymap needs REPEAT_KEY_ENABLE = yes: the magic keys, adaptive keys and REP2 use its key history."
+#endif
+
 const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 
   [_XYLOCUP] = LAYOUT(
@@ -183,7 +187,7 @@ static void process_caps_word(uint16_t keyc, const keyrecord_t *record) {
         case KC_UNDS:
         case OS_LSFT:
         case OS_RSFT:
-        case REPEAT:
+        case QK_REP:
         case KC_1 ... KC_0:
         case QK_ONE_SHOT_LAYER ... QK_ONE_SHOT_LAYER_MAX:
             // If chording mods, disable caps word
@@ -226,7 +230,6 @@ keypos_t prev_keypos(uint8_t i) {
     return prev_records[i].event.key;
 }
 
-#ifdef REPEAT_KEY_ENABLE
 // Set when QMK's repeat key feature remembers the key being pressed, so that
 // it gets pushed to prev_records. The push is deferred to the end of
 // process_record_user so that prev_records[0] is still the previous key while
@@ -261,63 +264,6 @@ static uint8_t resolve_prev_rep(uint8_t i) {
     }
     return i;
 }
-#endif
-
-#ifndef REPEAT_KEY_ENABLE
-static void process_repeat_key(uint16_t keycode, const keyrecord_t *record) {
-    static uint8_t last_modifier = 0;
-    if (keycode != REPEAT) {
-        // Early return when holding down a pure layer key
-        // to retain modifiers
-        switch (keycode) {
-            case QK_DEF_LAYER ... QK_DEF_LAYER_MAX:
-            case QK_MOMENTARY ... QK_MOMENTARY_MAX:
-            case QK_LAYER_MOD ... QK_LAYER_MOD_MAX:
-            case QK_ONE_SHOT_LAYER ... QK_ONE_SHOT_LAYER_MAX:
-            case QK_TOGGLE_LAYER ... QK_TOGGLE_LAYER_MAX:
-            case QK_TO ... QK_TO_MAX:
-            case QK_LAYER_TAP_TOGGLE ... QK_LAYER_TAP_TOGGLE_MAX:
-                return;
-        }
-        if (record->event.pressed) {
-            last_modifier = get_oneshot_mods() | get_mods();
-        }
-        switch (keycode) {
-            case QK_LAYER_TAP ... QK_LAYER_TAP_MAX:
-            case QK_MOD_TAP ... QK_MOD_TAP_MAX:
-                if (record->event.pressed) {
-                    prev_keycodes[0] = get_tap_kc(keycode);
-                }
-                break;
-            default:
-                if (record->event.pressed) {
-                    prev_keycodes[0] = keycode;
-                }
-                break;
-        }
-    } else { // keycode == REPEAT
-        if (record->event.pressed) {
-            register_mods(last_modifier);
-            register_code16(prev_keycodes[0]);
-
-            if (base_dead_keys) {
-                switch (prev_keycodes[0]) {
-                    case KC_QUOTE:
-                    case KC_DOUBLE_QUOTE:
-                    case KC_TILDE:
-                    case KC_GRAVE:
-                    case KC_CIRCUMFLEX:
-                        tap_code_delay(KC_SPACE, DEAD_KEY_TAP_DELAY);
-                }
-            }
-
-        } else {
-            unregister_code16(prev_keycodes[0]);
-            unregister_mods(last_modifier);
-        }
-    }
-}
-#endif
 
 static bool is_letter_keycode(uint16_t keycode) {
     switch (keycode & 0xFF) {
@@ -369,9 +315,6 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
     // Logged at the end of this function, with the layers as they were when
     // the key event came in.
     const layer_state_t console_layer_state = layer_state|default_layer_state;
-#endif
-#ifndef REPEAT_KEY_ENABLE
-    process_repeat_key(keycode, record);
 #endif
     // A repeated underscore is KC_SPC in the history, but it must not end
     // caps word like a space would.
@@ -706,7 +649,6 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
         retv = true;
         break;
 
-#ifdef REPEAT_KEY_ENABLE
     case REP2:
         // Replay the last two keys through QMK's repeat key machinery so
         // that custom keycodes, mod-taps and mods behave like with QK_REP.
@@ -737,7 +679,6 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
         }
         retv = false;
         break;
-#endif
 
     case LAEDER:
         // The keycode registered on press, so that the release unregisters
@@ -767,7 +708,6 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
 
     }
 
-#ifdef REPEAT_KEY_ENABLE
     if (record->event.pressed) {
         if (get_repeat_key_count() < 1) {
             // Keys that QMK does not remember (mods, layer keys, one-shot
@@ -785,9 +725,6 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
             push_prev_key(record, QK_REP, get_mods());
         }
     }
-#else
-    process_repeat_key(keycode, record);
-#endif
     if (record->event.pressed) {
         last_oneshot_mods = oneshot_mod_state;
     }
@@ -910,7 +847,7 @@ KEYCODE_STRING_NAMES_USER(
     KEYCODE_STRING_NAME(GUILL_L),
     KEYCODE_STRING_NAME(E_GRAVE),
     KEYCODE_STRING_NAME(A_GRAVE),
-    KEYCODE_STRING_NAME(REPEAT),
+    //KEYCODE_STRING_NAME(REPEAT),
     KEYCODE_STRING_NAME(O_BRACE),
     KEYCODE_STRING_NAME(CAPS_WORD_LOCK),
     KEYCODE_STRING_NAME(O_BRQOT),
