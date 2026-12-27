@@ -8,10 +8,6 @@ enum layer_names {
     _SYM,
     _NAV,
     _NAV3,
-    _NAV_OVER,
-    _NUM_OVER,
-    _GNAV_OVER,
-    _OSMS_OVER,
     _GNAV,
     _BNAV,
     _MOUSE,
@@ -22,10 +18,8 @@ enum layer_names {
 
 // Layer keys
 #define NAV MO(_NAV)
-#define NUM_OV MO(_NUM_OVER)
 #define NAV_TAB LT(_NAV, KC_TAB)
 #define GNAV MO(_GNAV)
-#define GNAV_OV OSL(_GNAV_OVER)
 #define SYM_ENT LT(_SYM, KC_ENT)
 #define GAMING TG(_GAMING)
 #define BNAV OSL(_BNAV)
