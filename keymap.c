@@ -39,15 +39,6 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
                         _______,_______,  NAV  ,_______,_______, _______,_______,_______,KC_COMM, KC_DOT
   ),
 
-  [_SYM2] = LAYOUT(
-        KC_F12 , KC_F1 , KC_F2 , KC_F3 , KC_F4 , KC_F5 ,                 KC_F6  , KC_F7 , KC_F8 , KC_F9 , KC_F10, KC_F11,
-        _______,KC_HASH,KC_RBRC,KC_MINS,KC_RABK,KC_LABK,                 GUILL_L,KC_CIRC,O_BRQOT,KC_EXLM, LALT  ,C_BRQOT,
-        NUM_OV ,KC_LBRC, KC_GRV,KC_LPRN,KC_RPRN,KC_PERC,                 GUILL_R, KC_EQL,KC_ASTR, KC_DLR,A_GRAVE, NUM_OV,
-        _______, KC_AT ,KC_LCBR,KC_RCBR,KC_PLUS,_______, PLOVER, _______,  LALT ,KC_BSLS,KC_TILD,KC_PIPE,KC_AMPR,_______,
-
-                        _______,_______,OSL(_NAV),_______,_______, _______,_______,_______,_______,_______
-  ),
-
   [_NAV] = LAYOUT(
         KC_F12 , KC_F1 , KC_F2 , KC_F3 , KC_F4 , KC_F5 ,                 KC_F6  , KC_F7 , KC_F8 , KC_F9 ,KC_F10 , KC_F11,
         KC_INS , KC_4  , KC_2  , KC_3  , KC_1  , KC_5  ,                 _______,KC_PGUP, KC_UP ,KC_PGDN,_______,KC_MUTE,

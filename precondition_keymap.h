@@ -6,7 +6,6 @@ enum layer_names {
     _XYLOCUP,
     _GAMING,
     _SYM,
-    _SYM2,
     _NAV,
     _NAV2,
     _NAV3,
