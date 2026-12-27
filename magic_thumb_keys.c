@@ -20,6 +20,22 @@
 
 #include "get_closest_home_keypos.c"
 
+// Types a key as if it had been tapped, including the keys that tap_code16()
+// does not support, e.g. OS_RSFT.
+void summon_key(uint16_t keycode) {
+    if (keycode == KC_QUOTE || keycode == KC_DOUBLE_QUOTE || keycode == KC_GRAVE) {
+        tap_dead_key(keycode);
+    } else if (keycode <= QK_MODS_MAX) {
+        tap_code16(keycode);
+    } else {
+        const action_t action = action_for_keycode(keycode);
+        keyrecord_t record = {.event.pressed = true, .tap.count = 1};
+        process_action(&record, action);
+        record.event.pressed = false;
+        process_action(&record, action);
+    }
+}
+
 void summon_same_finger_home_key(const keypos_t keypos) {
     const keypos_t home_keypos = get_closest_home_keypos(keypos);
     const uint16_t home_keycode = keymap_key_to_keycode(layer_switch_get_layer(home_keypos), home_keypos);
@@ -27,7 +43,7 @@ void summon_same_finger_home_key(const keypos_t keypos) {
         tap_code(GET_TAP_KC(home_keycode));
         last_summoned_keycode = GET_TAP_KC(home_keycode);
     } else {
-        tap_code16(home_keycode);
+        summon_key(home_keycode);
         last_summoned_keycode = home_keycode;
     }
 }

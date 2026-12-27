@@ -200,6 +200,11 @@ keypos_t prev_keypos(uint8_t i);
 
 void process_magic_key_left(void);
 void process_magic_key_right(void);
+void summon_key(uint16_t keycode);
+
+// Tap a key that is a dead key when `base_dead_keys` is on, followed by a space
+// in that case.
+void tap_dead_key(uint16_t keycode);
 
 bool base_dead_keys;
 

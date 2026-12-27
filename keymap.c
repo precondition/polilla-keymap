@@ -219,6 +219,13 @@ uint16_t prev_keycode(uint8_t i) {
     return prev_records[i].keycode;
 }
 
+void tap_dead_key(uint16_t keycode) {
+    tap_code16_delay(keycode, DEAD_KEY_TAP_DELAY);
+    if (base_dead_keys) {
+        tap_code_delay(KC_SPACE, DEAD_KEY_TAP_DELAY);
+    }
+}
+
 keypos_t prev_keypos(uint8_t i) {
     return prev_records[i].event.key;
 }
