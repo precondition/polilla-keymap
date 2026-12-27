@@ -1,0 +1,17 @@
+#pragma once
+
+#include "action_layer.h"
+
+// A line of the keylogs.
+typedef struct {
+    layer_state_t layers;
+    uint16_t      keycode;
+    uint16_t      summoned_keycode;
+    uint8_t       row;
+    uint8_t       col;
+    uint8_t       pressed;
+    uint8_t       mods;
+    uint8_t       oneshot_mods;
+    uint8_t       tap_count;
+} key_log_t;
+void log_key(const key_log_t *log);

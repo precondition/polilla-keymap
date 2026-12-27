@@ -1,5 +1,8 @@
 #include QMK_KEYBOARD_H
 #include "precondition_keymap.h"
+#ifdef CONSOLE_ENABLE
+#include "key_log.h"
+#endif
 
 enum combo_events {
     BV_Z,
@@ -37,22 +40,18 @@ void process_combo_event(uint16_t combo_index, bool pressed) {
     }
 
 #ifdef CONSOLE_ENABLE
-    combo_t *combo = &key_combos[combo_index];
-    uint8_t idx = 0;
-    uint16_t combo_keycode;
-    while (!base_dead_keys && (combo_keycode = pgm_read_word(&combo->keys[idx])) != COMBO_END) {
-        uprintf("0x%04X\t%u\t%u\t0x%lX\t%u\t0x%02X\t0x%02X\t0\t%s\tKC_NO\n",
-            combo_keycode,
-            254,
-            254,
-            layer_state|default_layer_state,
-            pressed,
-            get_mods(),
-            get_oneshot_mods(),
-            /* tap_count==0 */
-            get_keycode_string(combo_keycode)
-        );
-        idx++;
+    if (!base_dead_keys) {
+        for (const uint16_t *key = key_combos[combo_index].keys; pgm_read_word(key) != COMBO_END; ++key) {
+            log_key(&(key_log_t){
+                .keycode      = pgm_read_word(key),
+                .row          = 254,
+                .col          = 254,
+                .layers       = layer_state|default_layer_state,
+                .pressed      = pressed,
+                .mods         = get_mods(),
+                .oneshot_mods = get_oneshot_mods(),
+            });
+        }
     }
 #endif
 };

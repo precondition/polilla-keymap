@@ -1,7 +1,7 @@
 #include QMK_KEYBOARD_H
 
 #ifdef CONSOLE_ENABLE
-#include "print.h"
+#include "key_log.h"
 #endif
 
 #include "keymap_japanese.h"
@@ -724,20 +724,17 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
     // The layers and mods are those from when the key event came in.
     if (!base_dead_keys) {
         const bool is_combo = record->event.type == COMBO_EVENT;
-        // Two calls because get_keycode_string() returns a pointer to a single
-        // static buffer: with both in one call, both %s print the same string.
-        uprintf("0x%04X\t%u\t%u\t0x%lX\t%u\t0x%02X\t0x%02X\t%u\t%s\t",
-             keycode,
-             is_combo ? 254 : record->event.key.row,
-             is_combo ? 254 : record->event.key.col,
-             console_layer_state,
-             record->event.pressed,
-             mod_state,
-             oneshot_mod_state,
-             record->tap.count,
-             get_keycode_string(keycode)
-             );
-        uprintf("%s\n", has_summoned ? get_keycode_string(last_summoned_keycode) : "KC_NO");
+        log_key(&(key_log_t){
+            .keycode          = keycode,
+            .row              = is_combo ? 254 : record->event.key.row,
+            .col              = is_combo ? 254 : record->event.key.col,
+            .layers           = console_layer_state,
+            .pressed          = record->event.pressed,
+            .mods             = mod_state,
+            .oneshot_mods     = oneshot_mod_state,
+            .tap_count        = record->tap.count,
+            .summoned_keycode = has_summoned ? last_summoned_keycode : KC_NO,
+        });
     }
 #endif
 
