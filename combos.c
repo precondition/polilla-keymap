@@ -3,7 +3,7 @@
 
 enum combo_events {
     BV_Z,
-    KB_PIPE,
+    KB_GRAVE,
     NL_NL,
     OA_OA,
 
@@ -20,7 +20,7 @@ const uint16_t PROGMEM O_A_COMBO[]        = {KC_O,     HOME_A,  COMBO_END};
 
 combo_t key_combos[] = {
     [BV_Z]            = COMBO(B_V_COMBO, KC_Z),
-    [KB_PIPE]         = COMBO(K_B_COMBO, KC_PIPE),
+    [KB_GRAVE]        = COMBO(K_B_COMBO, KC_GRAVE),
     [NL_NL]           = COMBO_ACTION(N_L_COMBO),
     [OA_OA]           = COMBO_ACTION(O_A_COMBO),
 };

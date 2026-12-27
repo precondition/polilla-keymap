@@ -378,8 +378,8 @@ void process_magic_key_left(void) {
             // examples: pasting code in a Markdown code block in a chat box
             /*
              * Shift+Enter makes a new line without sending the message in chat
-             * apps. On MAGIC_L rather than MAGIC_R because the backtick is
-             * typed on SYM, held with the right thumb.
+             * apps. On MAGIC_L rather than MAGIC_R because the backtick used to
+             * be typed on SYM, held with the right thumb.
              */
             tap_backticks(2);
             tap_code16(S(KC_ENTER));
