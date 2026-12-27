@@ -121,11 +121,11 @@ enum custom_keycodes {
     // "Opening Bracket-Quote"
     // Macro for
     // ["
-    O_BRQOT,
+    O_BRQOT, // unused
     // "Closing Bracket-Quote"
     // Macro for
     // "]
-    C_BRQOT,
+    C_BRQOT, // unused
     QK_VERS, // unused
     TMUX_START,
     // tmux window navigation
