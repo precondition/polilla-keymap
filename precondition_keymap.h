@@ -91,6 +91,9 @@ enum layer_names {
 // The tap keycode will get entirely overridden by process_magic_left.
 #define MAGIC_L LT(_MOUSE, KC_COPY)
 
+// Only append to this enum: the numbers must never change because the keylogs
+// refer to them. Keycodes that are not used anymore stay as placeholders.
+// The numbers are the same as on my Dactyl Manuform.
 enum custom_keycodes {
     ARROW_R = SAFE_RANGE,
     // g navigation to move through screen lines in Vim
@@ -103,14 +106,17 @@ enum custom_keycodes {
     // « French quotation marks »
     GUILL_R,
     GUILL_L,
+    UPDIR, // unused
     // French grave accented letters
     E_GRAVE,
     A_GRAVE,
+    COUTLN, // unused
     REPEAT,
     // "Opening brace"
     // Macro for
     // {<enter>
     O_BRACE,
+    C_BRACE, // unused
     CAPS_WORD_LOCK,
     // "Opening Bracket-Quote"
     // Macro for
@@ -120,7 +126,7 @@ enum custom_keycodes {
     // Macro for
     // "]
     C_BRQOT,
-    // "QMK Version"
+    QK_VERS, // unused
     TMUX_START,
     // tmux window navigation
     B_CREAT = TMUX_START,
@@ -151,7 +157,9 @@ enum custom_keycodes {
     //  keycode helps to exclude it from `post_process_record_user`.
     DED_UML,
     // Toggle `base_dead_keys` dynamically at run time.
+    // It has the number of BDED_ON on the Dactyl Manuform.
     BDED_TOG,
+    BDED_OF, // only on the Dactyl Manuform
     // Right magic key.
     MAGIC_R,
     // Quoted paste.
