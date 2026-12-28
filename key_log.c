@@ -38,7 +38,7 @@ static void log_hex(uint32_t number, int8_t min_digits) {
 // Escapes the control characters, which would break the lines, e.g. « \x0A » for
 // Enter.
 static void log_character(uint8_t character) {
-    if (character < ' ' || character > '~' || character == '\\') {
+    if (character < ' ' || character > '~') {
         log_string("\\x");
         log_digits(character, 16, 2);
     } else {
