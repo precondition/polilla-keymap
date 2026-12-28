@@ -70,6 +70,8 @@ enum layer_names {
  * KC_PASTE   - Basically unusable. Almost no apps support this obscure HID keycode.
  */
 #define PASTE S(KC_INS)
+// The same for the magic rules, which need a string
+#define SS_PASTE SS_LSFT(SS_TAP(X_INS))
 
 // Left-hand home row mods
 #define HOME_R LGUI_T(KC_R)
@@ -201,8 +203,7 @@ extern uint8_t prev_mods[PREV_KEYS_WINDOW_LENGTH];
 uint16_t prev_keycode(uint8_t i);
 keypos_t prev_keypos(uint8_t i);
 
-void process_magic_key_left(void);
-void process_magic_key_right(void);
+void process_magic_key(uint16_t magic_keycode);
 void summon_key(uint16_t keycode);
 
 // Tap a key that is a dead key when `base_dead_keys` is on, followed by a space

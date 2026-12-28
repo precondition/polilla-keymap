@@ -552,7 +552,7 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
                 if (get_repeat_key_count() > 0) {
                     summon_key(last_summoned_keycode);
                 } else {
-                    process_magic_key_left();
+                    process_magic_key(keycode);
                 }
                 has_summoned = true;
                 process_caps_word(last_summoned_keycode, record);
@@ -568,7 +568,7 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
             if (get_repeat_key_count() > 0) {
                 summon_key(last_summoned_keycode);
             } else {
-                process_magic_key_right();
+                process_magic_key(keycode);
             }
             has_summoned = true;
             process_caps_word(last_summoned_keycode, record);

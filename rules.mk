@@ -32,7 +32,7 @@ ifeq ($(strip $(COMBO_ENABLE)), yes)
 	INTROSPECTION_KEYMAP_C += combos.c
 endif
 
-SRC += magic_thumb_keys.c
+SRC += magic_rules_engine.c
 
 ifeq ($(strip $(CONSOLE_ENABLE)), yes)
 	SRC += key_log.c
