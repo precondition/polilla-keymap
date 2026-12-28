@@ -185,9 +185,6 @@ enum custom_keycodes {
 
 bool caps_word_on;
 
-// summoned by magic.
-uint16_t last_summoned_keycode;
-
 // History of the last keys remembered by QMK's repeat key feature, with their
 // mods, sorted from most recent to least recent:
 // prev_records[0] = last key
@@ -202,9 +199,6 @@ extern uint8_t prev_mods[PREV_KEYS_WINDOW_LENGTH];
 // Shorthands for prev_records[i].keycode and prev_records[i].event.key.
 uint16_t prev_keycode(uint8_t i);
 keypos_t prev_keypos(uint8_t i);
-
-void process_magic_key(uint16_t magic_keycode);
-void summon_key(uint16_t keycode);
 
 // Tap a key that is a dead key when `base_dead_keys` is on, followed by a space
 // in that case.

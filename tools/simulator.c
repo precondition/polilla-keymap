@@ -16,6 +16,9 @@
 #include "timer.h"
 #include "precondition_keymap.h"
 
+// Not from magic_rules_engine.h, which older commits do not have
+extern uint16_t last_summoned_keycode;
+
 void advance_time(uint32_t ms);
 
 // What the platform and the keyboard normally provide

@@ -12,6 +12,7 @@
 
 // All custom keycodes and aliases can be found in precondition_keymap.h
 #include "precondition_keymap.h"
+#include "magic_rules_engine.h"
 
 #ifndef REPEAT_KEY_ENABLE
 #    error "This keymap needs REPEAT_KEY_ENABLE = yes: the magic keys, adaptive keys and REP2 use its key history."
@@ -421,6 +422,13 @@ static bool should_type_n_after_l_vowel(const keyrecord_t *record) {
         && is_within_adaptive_key_term(record);
 }
 
+// Types another key than the one pressed.
+static void summon_replacement(uint16_t keycode) {
+    summon(keycode);
+    // Let the magic rules see this key rather than the one pressed.
+    set_last_keycode(keycode);
+}
+
 bool process_record_user(uint16_t keycode, keyrecord_t *record) {
 #ifdef CONSOLE_ENABLE
     // Logged at the end of this function, with the layers as they were when
@@ -659,7 +667,7 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
 
         if (record->event.pressed) {
             if (get_repeat_key_count() > 0) {
-                summon_key(last_summoned_keycode);
+                summon(last_summoned_keycode);
             } else {
                 process_magic_key(keycode);
             }
@@ -672,7 +680,7 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
     case MAGIC_R:
         if (record->event.pressed) {
             if (get_repeat_key_count() > 0) {
-                summon_key(last_summoned_keycode);
+                summon(last_summoned_keycode);
             } else {
                 process_magic_key(keycode);
             }
@@ -712,13 +720,8 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
         if (record->event.pressed) {
             const bool is_preceded_by_c = prev_keycode(0) == KC_C;
             if (!(mod_state | oneshot_mod_state | prev_mods[0]) && is_preceded_by_c && is_within_adaptive_key_term(record)) {
-                const uint16_t alt_keycode = keycode == KC_P ? KC_K : KC_P;
-                tap_code(alt_keycode);
-                last_summoned_keycode = alt_keycode;
+                summon_replacement(keycode == KC_P ? KC_K : KC_P);
                 has_summoned = true;
-                // Let the magic rules see the swapped key rather than the
-                // one pressed.
-                set_last_keycode(alt_keycode);
                 retv = false;
                 break;
             }
@@ -735,13 +738,8 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
                 && get_last_mods() == get_mods()
                 && is_letter_keycode(prev_keycode(0))
                 && GET_TAP_KC(prev_keycode(1)) == KC_I) {
-            const uint16_t alt_keycode = keycode == KC_X ? KC_Y : KC_X;
-            tap_code(alt_keycode);
-            last_summoned_keycode = alt_keycode;
+            summon_replacement(keycode == KC_X ? KC_Y : KC_X);
             has_summoned = true;
-            // Let the magic rules see the swapped key rather than the one
-            // pressed.
-            set_last_keycode(alt_keycode);
             retv = false;
             break;
         }
@@ -788,16 +786,14 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
             // E.g. « lan », « len », « lun », « lin », « lon », « lyn ».
             // Also after a repeated L, e.g. « fallen », « pollen ».
             if (should_type_n_after_l_vowel(record)) {
-                laeder_keycode = KC_N;
-                last_summoned_keycode = KC_N;
+                summon_replacement(KC_N);
                 has_summoned = true;
-                // Let the magic rules see « n » rather than LAEDER.
-                set_last_keycode(KC_N);
+                laeder_keycode = KC_NO; // nothing to release
             } else {
                 const bool is_shift_on = (mod_state | oneshot_mod_state) & MOD_MASK_SHIFT;
                 laeder_keycode = base_dead_keys ^ is_shift_on ? KC_LALT : COMPOSE;
+                register_code(laeder_keycode);
             }
-            register_code(laeder_keycode);
         } else {
             unregister_code(laeder_keycode);
         }

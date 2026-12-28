@@ -5,6 +5,7 @@
 #include <string.h>
 #include "precondition_keymap.h"
 #include "magic_rules.h"
+#include "magic_rules_engine.h"
 #include "get_closest_home_keypos.c"
 
 // The characters typed by the keycodes from KC_1 to KC_SLASH, without and with
@@ -16,12 +17,12 @@ static const char shifted_characters[] = "!@#$%^&*()\0\0\0\0 _+{}|\0:\"~<>?";
 
 #define SYMBOL_LENGTH 3 // bytes
 
-// What the last magic key typed, written like in the magic rules.
-static const char *last_summoned_text = "";
+uint16_t last_summoned_keycode;
+const char *last_summoned_text = "";
 
 // Types a key as if it had been tapped, including the keys that tap_code16()
 // does not support, e.g. OS_RSFT.
-void summon_key(uint16_t keycode) {
+static void summon_key(uint16_t keycode) {
     if (keycode == KC_QUOTE || keycode == KC_DOUBLE_QUOTE || keycode == KC_GRAVE) {
         tap_dead_key(keycode);
     } else if (keycode <= QK_MODS_MAX) {
@@ -89,6 +90,9 @@ static char *prepend_key(char *typed, uint16_t keycode) {
 
 static char *prepend_last_summoned_text(char *typed) {
     const char *text = last_summoned_text;
+    if (*text == SEE_LAST_SUMMONED_KEYCODE[0]) {
+        return prepend_key(typed, last_summoned_keycode);
+    }
     if (*text == HOME_OF_LAST[0] || *text == HOME_OF_PENULTIMATE[0]) {
         ++text;
         if (!*text) {
@@ -176,18 +180,19 @@ static const char *find_summoned_text(const char *rules, uint16_t size) {
     return HOME_OF_LAST;
 }
 
-static void summon(uint16_t keycode) {
+void summon(uint16_t keycode) {
     summon_key(keycode);
     last_summoned_keycode = keycode;
+    last_summoned_text = SEE_LAST_SUMMONED_KEYCODE;
 }
 
 // Like send_string(), but it handles the home keys and `base_dead_keys`, and
-// updates last_summoned_keycode.
+// updates last_summoned_keycode and last_summoned_text.
 void process_magic_key(uint16_t magic_keycode) {
     const char *text = magic_keycode == MAGIC_L
         ? find_summoned_text(magic_left_rules, sizeof(magic_left_rules))
         : find_summoned_text(magic_right_rules, sizeof(magic_right_rules));
-    last_summoned_text = text;
+    const char *const summoned_text = text;
 
     const bool is_home_of_last = *text == HOME_OF_LAST[0];
     if (is_home_of_last || *text == HOME_OF_PENULTIMATE[0]) {
@@ -211,4 +216,6 @@ void process_magic_key(uint16_t magic_keycode) {
             unregister_weak_mods(MOD_BIT(keycode));
         }
     }
+    // Last, because summon() changes it.
+    last_summoned_text = summoned_text;
 }
