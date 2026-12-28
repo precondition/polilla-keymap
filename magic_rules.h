@@ -102,7 +102,7 @@ static const char magic_left_rules[] =
 
     // examples: « about », « obtention »
     RULE("b", HOME_OF_PENULTIMATE)
-    RULE("c", HOME_OF_LAST " ")
+    RULE("c", "s ")
 
     // rationale: reduce typing and typos.
     // ngram: « between␣ »
