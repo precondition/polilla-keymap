@@ -14,8 +14,8 @@ build_simulator() {
             && qmk generate-keyboard-h -q -kb $KEYBOARD -o "$generated/default_keyboard.h")
     fi
 
-    # Older commits have magic_thumb_keys.c or no key_log.c.
-    for source in magic_rules_engine magic_thumb_keys key_log; do
+    # Older commits have magic_thumb_keys.c or no log_key.c.
+    for source in magic_rules_engine magic_thumb_keys log_key; do
         [ -f "$keymap/$source.c" ] && sources+=("$keymap/$source.c")
     done
     # The keymap may bring its own version.

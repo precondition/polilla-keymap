@@ -35,7 +35,7 @@ endif
 SRC += magic_rules_engine.c
 
 ifeq ($(strip $(CONSOLE_ENABLE)), yes)
-	SRC += key_log.c
+	SRC += log_key.c
 endif
 
 # Fail the build if the firmware grows into the flash pages of the emulated

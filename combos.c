@@ -4,7 +4,7 @@
 #include QMK_KEYBOARD_H
 #include "precondition_keymap.h"
 #ifdef CONSOLE_ENABLE
-#include "key_log.h"
+#include "log_key.h"
 #endif
 
 enum combo_events {

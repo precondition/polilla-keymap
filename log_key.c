@@ -3,7 +3,7 @@
 
 // Prints the keylogs on the console. It writes directly with sendchar() because
 // uprintf() costs more than 1 kB.
-#include "key_log.h"
+#include "log_key.h"
 #include "precondition_keymap.h"
 #include "magic_rules.h"
 #include "magic_rules_engine.h"

@@ -4,7 +4,7 @@
 #include QMK_KEYBOARD_H
 
 #ifdef CONSOLE_ENABLE
-#include "key_log.h"
+#include "log_key.h"
 #endif
 
 #include "keymap_japanese.h"
