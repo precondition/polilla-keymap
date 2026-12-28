@@ -654,21 +654,19 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
 #endif
 
     case MAGIC_L:
-        if (record->tap.count > 0) {
-            if (record->event.pressed) {
-                // TODO: refactor.
-                if (get_repeat_key_count() > 0) {
-                    summon_key(last_summoned_keycode);
-                } else {
-                    process_magic_key(keycode);
-                }
-                has_summoned = true;
-                process_caps_word(last_summoned_keycode, record);
+        // Do not override hold logic of the layer-tap.
+        if (record->tap.count < 1) { break; }
+
+        if (record->event.pressed) {
+            if (get_repeat_key_count() > 0) {
+                summon_key(last_summoned_keycode);
+            } else {
+                process_magic_key(keycode);
             }
-            retv = false;
-        } else {
-            retv = true;
+            has_summoned = true;
+            process_caps_word(last_summoned_keycode, record);
         }
+        retv = false;
         break;
 
     case MAGIC_R:
