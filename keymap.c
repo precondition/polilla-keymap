@@ -429,6 +429,26 @@ static void summon_replacement(uint16_t keycode) {
     set_last_keycode(keycode);
 }
 
+// Types « and a non-breaking space.
+static void type_left_guillemet(void) {
+    tap_code(COMPOSE);
+    tap_code16(KC_LT);
+    tap_code16(KC_LT);
+    tap_code(COMPOSE);
+    tap_code(KC_SPACE);
+    tap_code(KC_SPACE);
+}
+
+// Types a non-breaking space and ».
+static void type_right_guillemet(void) {
+    tap_code(COMPOSE);
+    tap_code(KC_SPACE);
+    tap_code(KC_SPACE);
+    tap_code(COMPOSE);
+    tap_code16(KC_GT);
+    tap_code16(KC_GT);
+}
+
 bool process_record_user(uint16_t keycode, keyrecord_t *record) {
 #ifdef CONSOLE_ENABLE
     // Logged at the end of this function, with the layers as they were when
@@ -531,24 +551,14 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
 
     case GUILL_L:
         if (record->event.pressed) {
-            tap_code(COMPOSE);
-            tap_code16(KC_LT);
-            tap_code16(KC_LT);
-            tap_code(COMPOSE);
-            tap_code(KC_SPACE);
-            tap_code(KC_SPACE);
+            type_left_guillemet();
         }
         retv = false;
         break;
 
     case GUILL_R:
         if (record->event.pressed) {
-            tap_code(COMPOSE);
-            tap_code(KC_SPACE);
-            tap_code(KC_SPACE);
-            tap_code(COMPOSE);
-            tap_code16(KC_GT);
-            tap_code16(KC_GT);
+            type_right_guillemet();
         }
         retv = false;
         break;
@@ -916,12 +926,41 @@ const key_override_t minus_key_override = ko_make_with_layers_and_negmods(
 // TODO: LShift+RShift+KC_BACKSPACE = Shift+KC_DELETE (to delete entries in Firefox)
 const key_override_t backspace_key_override = ko_make_basic(MOD_MASK_SHIFT, KC_BACKSPACE, KC_DELETE);
 
+// Alt+' types « | » with the cursor in the middle.
+static bool type_guillemet_pair(bool activated, void *context) {
+    if (activated) {
+        type_left_guillemet();
+        type_right_guillemet();
+        tap_code(KC_LEFT);
+        tap_code(KC_LEFT);
+    } else {
+        // Alt is visible again if it is still held. Do not let its release look
+        // like a tap of Alt, which moves the focus to the menu bar in some apps.
+        // QK_REP holds Alt as a weak mod.
+        neutralize_flashing_modifiers(get_mods() | get_weak_mods());
+    }
+    return false;
+}
+const key_override_t guillemets_key_override = {
+    .trigger           = KC_QUOTE,
+    .trigger_mods      = MOD_BIT(KC_LALT), // AltGr+' is a dead key
+    .suppressed_mods   = MOD_BIT(KC_LALT),
+    .negative_mod_mask = (uint8_t)~MOD_BIT(KC_LALT),
+    .layers            = ~0,
+    .replacement       = KC_NO,
+    // Not when Alt is pressed after the quote, and do not type a quote if Alt is
+    // released first.
+    .options           = ko_option_activation_trigger_down | ko_option_no_reregister_trigger,
+    .custom_action     = type_guillemet_pair,
+};
+
 const key_override_t *key_overrides[] = {
     &colon_key_override,
     &dot_key_override,
     &shift_ins_key_override,
     &backspace_key_override,
-    &minus_key_override
+    &minus_key_override,
+    &guillemets_key_override
 };
 #endif
 
