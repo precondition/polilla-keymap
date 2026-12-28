@@ -8,12 +8,12 @@
 #include "magic_rules_engine.h"
 #include "get_closest_home_keypos.c"
 
-// The characters typed by the keycodes from KC_1 to KC_SLASH, without and with
-// Shift. In the order of the keycodes: the position gives the keycode. \0 is
-// for the keys that have no other character with Shift, and for KC_NONUS_HASH,
-// which US keyboards do not have.
-static const char characters[]         = "1234567890\n\e\b\t -=[]\\\0;'`,./";
-static const char shifted_characters[] = "!@#$%^&*()\0\0\0\0 _+{}|\0:\"~<>?";
+// The characters typed by the keycodes from KC_1 to KC_SLASH: a pair for each key,
+// without and with Shift. In the order of the keycodes: the position gives the
+// keycode. The letters are not in it because they are computed. \0 is for the keys
+// that have no other character with Shift, and for KC_NONUS_HASH, which US keyboards
+// do not have.
+static const char ascii_shift_pairs[] = "1!2@3#4$5%6^7&8*9(0)\n\0\e\0\b\0\t\0  -_=+[{]}\\|\0\0;:'\"`~,<.>/?";
 
 #define SYMBOL_LENGTH 3 // bytes
 
@@ -49,9 +49,11 @@ static uint16_t to_keycode(char character) {
         // Caps word uses Caps Lock, which Shift would invert.
         return caps_word_on ? letter : S(letter);
     }
-    for (uint8_t i = 0; i < sizeof(characters); ++i) {
-        if (characters[i] == character) { return KC_1 + i; }
-        if (shifted_characters[i] == character) { return S(KC_1 + i); }
+    for (uint8_t i = 0; i < sizeof(ascii_shift_pairs); ++i) {
+        if (ascii_shift_pairs[i] == character) {
+            const uint16_t key = KC_1 + i / 2;
+            return i % 2 ? S(key) : key;
+        }
     }
     return KC_NO;
 }
@@ -72,14 +74,13 @@ static char *prepend_key(char *typed, uint16_t keycode) {
     if (IS_QK_MOD_TAP(keycode) || IS_QK_LAYER_TAP(keycode)) {
         keycode = GET_TAP_KC(keycode);
     }
-    const uint16_t letter = keycode & ~QK_LSFT; // The rules are in lowercase.
+    const bool is_shifted = keycode & QK_LSFT;
+    keycode &= ~QK_LSFT;
     char character = '\0';
-    if (KC_A <= letter && letter <= KC_Z) {
-        character = letter - KC_A + 'a';
+    if (KC_A <= keycode && keycode <= KC_Z) {
+        character = keycode - KC_A + 'a'; // The rules are in lowercase.
     } else if (KC_1 <= keycode && keycode <= KC_SLASH) {
-        character = characters[keycode - KC_1];
-    } else if (S(KC_1) <= keycode && keycode <= S(KC_SLASH)) {
-        character = shifted_characters[keycode - S(KC_1)];
+        character = ascii_shift_pairs[(keycode - KC_1) * 2 + is_shifted];
     }
     // \0 does not match any rule, so it hides the keys before this one.
     *--typed = character;
