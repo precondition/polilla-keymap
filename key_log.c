@@ -46,6 +46,20 @@ static void log_character(uint8_t character) {
     }
 }
 
+// Logs the macros of SEND_STRING like XML tags: SS_TAP(X_LEFT) as « <KC_LEFT/> », and
+// SS_LSFT("a") as « <KC_LSFT>a</KC_LSFT> ».
+static void log_ss_macro(char action, uint16_t keycode) {
+    sendchar('<');
+    if (action == SS_UP_CODE) {
+        sendchar('/');
+    }
+    log_string(get_keycode_string(keycode));
+    if (action == SS_TAP_CODE) {
+        sendchar('/');
+    }
+    sendchar('>');
+}
+
 void log_key(const key_log_t *log) {
     log_hex(log->keycode, 4);
     log_dec(log->row);
@@ -72,11 +86,16 @@ void log_key(const key_log_t *log) {
             if (character) {
                 log_character(character);
             } else {
-                log_string(get_keycode_string(log->summoned_keycode));
+                log_ss_macro(SS_TAP_CODE, log->summoned_keycode);
             }
         } else {
             while (*text) {
-                log_character(*text++);
+                if (*text == SS_QMK_PREFIX) {
+                    log_ss_macro(text[1], (uint8_t)text[2]);
+                    text += 3;
+                } else {
+                    log_character(*text++);
+                }
             }
         }
     }
