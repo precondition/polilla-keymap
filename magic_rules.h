@@ -3,7 +3,7 @@
 
 #pragma once
 
-/* Magic rules version 7.0 */
+/* Magic rules version 8.0 */
 
 /*
  * "Magic key" is AKL jargon (https://layouts.wiki/reference/terminology/magic/).
@@ -119,8 +119,9 @@ static const char magic_left_rules[] =
     RULE("ve", "d ")
 
     // rationale: avoid SFS.
-    // ngram: « e<sym> » (0.10403%)
-    // examples: TODO
+    // ngram: « ces », « ges », « sec », « pet », « tep », « len », « det », « nel »
+    // examples: « pieces », « changes », « second », « competition », « step »,
+    // « length », « detect », « personnel »
     RULE("e", HOME_OF_PENULTIMATE)
 
     // rationale: avoid SFB.
@@ -160,7 +161,7 @@ static const char magic_left_rules[] =
      */
     RULE(ANY_OF("tl") "o", HOME_OF_PENULTIMATE)
 
-    // rationale: TODO
+    // rationale: reduce typing.
     // ngram: « q! » (TODO%)
     // examples: « :q!⏎ »
     RULE("q", "!")
@@ -211,16 +212,6 @@ static const char magic_left_rules[] =
      */
     RULE("z", "t")
 
-    // rationale: reduce typing.
-    // ngram: « ); » (TODO%)
-    // examples: TODO
-    RULE(")", ";")
-
-    // rationale: avoid SKB.
-    // ngram: « {⏎ » (TODO%)
-    // examples: TODO
-    RULE("{", "\n")
-
     // rationale: avoid LSB and SFS.
     // ngram: « :find␣ » (TODO%)
     // examples: TODO
@@ -235,8 +226,8 @@ static const char magic_left_rules[] =
     // examples: pasting code in a Markdown code block in a chat box
     /*
      * Shift+Enter makes a new line without sending the message in chat
-     * apps. On MAGIC_L rather than MAGIC_R because the backtick used to
-     * be typed on SYM, held with the right thumb.
+     * apps. A code block is rather followed by Enter than by a space, so it
+     * can be on MAGIC_L, which shares its thumb with KC_SPC.
      */
     RULE("`", "``" SS_LSFT("\n") SS_PASTE SS_LSFT("\n") "```")
 
@@ -441,14 +432,18 @@ static const char magic_right_rules[] =
     RULE(".", "/")
 
     // rationale: typing reduction.
-    // ngram: « '<paste>' » or « "<paste>" »
-    // examples: « git commit -m '<paste>' »,  « grep "<paste>" »
+    // ngram: « '<paste>' », « "<paste>" » or « `<paste>` »
+    // examples: « git commit -m '<paste>' »,  « grep "<paste>" »,
+    // inline code in Markdown
     /*
      * Replaces « 'h » (0.00944%), which was only there to avoid a SFB.
      * Shift + KC_QUOTE types « " », so close with the same quote.
+     * Inline code is often followed by a space, so « ` » is on MAGIC_R to
+     * avoid a left thumb SFB.
      */
     RULE("'", SS_PASTE "'")
     RULE("\"", SS_PASTE "\"")
+    RULE("`", SS_PASTE "`")
 
     // rationale: avoid SFS and reduce typing.
     // ngram: « ⎋:q⏎ »
