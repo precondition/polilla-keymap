@@ -10,6 +10,7 @@ typedef struct {
     layer_state_t layers;
     uint16_t      keycode;
     uint16_t      summoned_keycode;
+    const char   *summoned_text; // see last_summoned_text, or NULL
     uint8_t       row;
     uint8_t       col;
     uint8_t       pressed;

@@ -4,6 +4,9 @@
 // Prints the keylogs on the console. It writes directly with sendchar() because
 // uprintf() costs more than 1 kB.
 #include "key_log.h"
+#include "precondition_keymap.h"
+#include "magic_rules.h"
+#include "magic_rules_engine.h"
 #include "keycode_string.h"
 #include "keycodes.h"
 #include "sendchar.h"
@@ -32,6 +35,20 @@ static void log_hex(uint32_t number, int8_t min_digits) {
     sendchar('\t');
 }
 
+// Escapes the control characters, which would break the lines, e.g. « \x0A » for
+// Enter.
+static void log_escaped(const char *text) {
+    for (; *text; ++text) {
+        const uint8_t character = *text;
+        if (character < ' ' || character > '~' || character == '\\') {
+            log_string("\\x");
+            log_digits(character, 16, 2);
+        } else {
+            sendchar(character);
+        }
+    }
+}
+
 void log_key(const key_log_t *log) {
     log_hex(log->keycode, 4);
     log_dec(log->row);
@@ -47,5 +64,17 @@ void log_key(const key_log_t *log) {
     log_string(get_keycode_string(log->keycode));
     sendchar('\t');
     log_string(log->summoned_keycode ? get_keycode_string(log->summoned_keycode) : "KC_NO");
+    sendchar('\t');
+    const char *text = log->summoned_text;
+    if (text) {
+        const bool is_placeholder = *text == SEE_LAST_SUMMONED_KEYCODE[0] || *text == HOME_OF_LAST[0] || *text == HOME_OF_PENULTIMATE[0];
+        // If a rule types more after the home key, summoned_keycode is not the
+        // home key anymore.
+        if (is_placeholder && !text[1]) {
+            log_string(get_keycode_string(log->summoned_keycode));
+        } else {
+            log_escaped(text);
+        }
+    }
     sendchar('\n');
 }
