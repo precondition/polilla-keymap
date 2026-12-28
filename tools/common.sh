@@ -32,7 +32,7 @@ checkout() {
     mkdir -p "$2"
     if [ "$base" = . ]; then
         git -C "$REPO" ls-files -z --cached --others --exclude-standard -- ':!tools' ':!*.patch' \
-            | (cd "$REPO" && xargs -0 cp -t "$2")
+            | (cd "$REPO" && xargs -0 cp --parents -t "$2")
     else
         git -C "$REPO" archive "$base" | tar -x -C "$2"
     fi
