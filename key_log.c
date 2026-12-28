@@ -37,15 +37,12 @@ static void log_hex(uint32_t number, int8_t min_digits) {
 
 // Escapes the control characters, which would break the lines, e.g. « \x0A » for
 // Enter.
-static void log_escaped(const char *text) {
-    for (; *text; ++text) {
-        const uint8_t character = *text;
-        if (character < ' ' || character > '~' || character == '\\') {
-            log_string("\\x");
-            log_digits(character, 16, 2);
-        } else {
-            sendchar(character);
-        }
+static void log_character(uint8_t character) {
+    if (character < ' ' || character > '~' || character == '\\') {
+        log_string("\\x");
+        log_digits(character, 16, 2);
+    } else {
+        sendchar(character);
     }
 }
 
@@ -71,9 +68,16 @@ void log_key(const key_log_t *log) {
         // If a rule types more after the home key, summoned_keycode is not the
         // home key anymore.
         if (is_placeholder && !text[1]) {
-            log_string(get_keycode_string(log->summoned_keycode));
+            const char character = keycode_to_ascii(log->summoned_keycode);
+            if (character) {
+                log_character(character);
+            } else {
+                log_string(get_keycode_string(log->summoned_keycode));
+            }
         } else {
-            log_escaped(text);
+            while (*text) {
+                log_character(*text++);
+            }
         }
     }
     sendchar('\n');

@@ -16,6 +16,9 @@ extern const char *last_summoned_text;
 // e.g. by an adaptive swap. It must differ from the codes of magic_rules.h.
 #define SEE_LAST_SUMMONED_KEYCODE "\4"
 
+// The ASCII character that a key types on a US keyboard, or \0.
+char keycode_to_ascii(uint16_t keycode);
+
 // Types what the magic rules say after the preceding text.
 void process_magic_key(uint16_t magic_keycode);
 

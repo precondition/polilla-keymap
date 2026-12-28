@@ -42,7 +42,7 @@ static uint16_t get_same_finger_home_key(uint8_t i) {
     return IS_QK_MOD_TAP(home_keycode) ? GET_TAP_KC(home_keycode) : home_keycode;
 }
 
-static uint16_t to_keycode(char character) {
+static uint16_t ascii_to_keycode(char character) {
     if (character >= 'a' && character <= 'z') { return character - 'a' + KC_A; }
     if (character >= 'A' && character <= 'Z') {
         const uint16_t letter = character - 'A' + KC_A;
@@ -58,6 +58,21 @@ static uint16_t to_keycode(char character) {
     return KC_NO;
 }
 
+char keycode_to_ascii(uint16_t keycode) {
+    if (IS_QK_MOD_TAP(keycode) || IS_QK_LAYER_TAP(keycode)) {
+        keycode = GET_TAP_KC(keycode);
+    }
+    const bool is_shifted = keycode & QK_LSFT;
+    keycode &= ~QK_LSFT;
+    if (KC_A <= keycode && keycode <= KC_Z) {
+        return keycode - KC_A + (is_shifted ? 'A' : 'a');
+    }
+    if (KC_1 <= keycode && keycode <= KC_SLASH) {
+        return ascii_shift_pairs[(keycode - KC_1) * 2 + is_shifted];
+    }
+    return '\0';
+}
+
 // The preceding text is built from the end to the start because the last key
 // comes first in the history. These return the new start of the text.
 static char *prepend(char *typed, const char *text, uint8_t length) {
@@ -71,19 +86,8 @@ static char *prepend_key(char *typed, uint16_t keycode) {
         }
     }
 
-    if (IS_QK_MOD_TAP(keycode) || IS_QK_LAYER_TAP(keycode)) {
-        keycode = GET_TAP_KC(keycode);
-    }
-    const bool is_shifted = keycode & QK_LSFT;
-    keycode &= ~QK_LSFT;
-    char character = '\0';
-    if (KC_A <= keycode && keycode <= KC_Z) {
-        character = keycode - KC_A + 'a'; // The rules are in lowercase.
-    } else if (KC_1 <= keycode && keycode <= KC_SLASH) {
-        character = ascii_shift_pairs[(keycode - KC_1) * 2 + is_shifted];
-    }
     // \0 does not match any rule, so it hides the keys before this one.
-    *--typed = character;
+    *--typed = keycode_to_ascii(keycode);
     return typed;
 }
 
@@ -133,7 +137,7 @@ static const char *build_preceding_text(char *typed) {
 // Whether the first character of the pattern, or one of its ANY_OF, matches.
 // Moves to the next one.
 static bool match_character(const char **pattern, char typed) {
-    // Only what a magic key typed can have capitals.
+    // The rules are in lowercase.
     if (typed >= 'A' && typed <= 'Z') { typed += 'a' - 'A'; }
     const char *c = *pattern;
     bool is_same = false;
@@ -203,7 +207,7 @@ void process_magic_key(uint16_t magic_keycode) {
     while (*text) {
         const char character = *text++;
         if (character != SS_QMK_PREFIX) {
-            summon(to_keycode(character));
+            summon(ascii_to_keycode(character));
             continue;
         }
         const char action = *text++;
