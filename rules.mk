@@ -43,3 +43,11 @@ endif
 ifneq ($(strip $(EEPROM_DRIVER)), transient)
 	EXTRALDFLAGS += $(KEYMAP_PATH)/eeprom_size_guard.ld
 endif
+
+# Update the diagrams of keymap.c before compiling it. The '-' ignores the errors,
+# for instance when keymapviz is not installed. The '|' avoids recompiling
+# everything each time.
+.PHONY: keymap-diagrams
+keymap-diagrams:
+	-keymapviz -k polilla -t fancy -r $(KEYMAP_PATH)/keymap.c -c $(KEYMAP_PATH)/visualization/keymapviz/keymapviz.ini > /dev/null
+generated-files: | keymap-diagrams
