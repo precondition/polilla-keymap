@@ -74,7 +74,9 @@ void log_key(const key_log_t *log) {
     // « MAGIC_R KC_E ».
     log_string(get_keycode_string(log->keycode));
     sendchar('\t');
-    log_string(log->summoned_keycode ? get_keycode_string(log->summoned_keycode) : "KC_NO");
+    if (log->summoned_keycode) {
+        log_string(get_keycode_string(log->summoned_keycode));
+    }
     sendchar('\t');
     const char *text = log->summoned_text;
     if (text) {
