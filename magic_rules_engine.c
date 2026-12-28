@@ -191,7 +191,7 @@ void summon(uint16_t keycode) {
     last_summoned_text = SEE_LAST_SUMMONED_KEYCODE;
 }
 
-// Like send_string(), but it handles the home keys and `base_dead_keys`, and
+// Like send_string(), but it handles the home keys and `is_windows`, and
 // updates last_summoned_keycode and last_summoned_text.
 void process_magic_key(uint16_t magic_keycode) {
     const char *text = magic_keycode == MAGIC_L

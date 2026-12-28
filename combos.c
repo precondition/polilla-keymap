@@ -43,7 +43,7 @@ void process_combo_event(uint16_t combo_index, bool pressed) {
     }
 
 #ifdef CONSOLE_ENABLE
-    if (!base_dead_keys) {
+    if (!is_windows) {
         for (const uint16_t *key = key_combos[combo_index].keys; pgm_read_word(key) != COMBO_END; ++key) {
             log_key(&(key_log_t){
                 .keycode      = pgm_read_word(key),

@@ -120,7 +120,7 @@ static uint8_t find_key(const char *name) {
     static const struct { const char *name; uint16_t keycode; } names[] = {
         {"MAGIC_L", MAGIC_L}, {"MAGIC_R", MAGIC_R}, {"REP", QK_REP}, {"SHIFT", OS_RSFT}, {"SPACE", KC_SPC},
         {"ENTER", KC_ENT}, {"ESC", KC_ESC}, {"TAB", KC_TAB}, {"BSPC", KC_BSPC}, {"LAEDER", LAEDER},
-        {"BDED_TOG", BDED_TOG}, {"é", E_ACUTE}, {"è", E_GRAVE}, {"ç", C_CDILA}, {"'", KC_QUOT}, {".", KC_DOT},
+        {"WIN_TOG", WIN_TOG}, {"é", E_ACUTE}, {"è", E_GRAVE}, {"ç", C_CDILA}, {"'", KC_QUOT}, {".", KC_DOT},
         {"-", KC_MINS}, {"/", KC_SLSH}, {":", KC_COLN},
     };
     unsigned row, col;
@@ -211,7 +211,7 @@ static void type_randomly(uint32_t events) {
             run(1 + random_below(60));
         }
         if (random_below(100) < 4) { run(random_below(900)); }
-        printf("= %lX %04X %u\n", (unsigned long)layer_state, last_summoned_keycode, base_dead_keys);
+        printf("= %lX %04X %u\n", (unsigned long)layer_state, last_summoned_keycode, is_windows);
     }
 }
 

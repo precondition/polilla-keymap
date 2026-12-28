@@ -161,10 +161,10 @@ enum custom_keycodes {
     //  The same as KC_DOUBLE_QUOTE on US intl but setting it as a separate
     //  keycode helps to exclude it from `post_process_record_user`.
     DED_UML,
-    // Toggle `base_dead_keys` dynamically at run time.
+    // Toggle `is_windows` dynamically at run time.
     // It has the number of BDED_ON on the Dactyl Manuform.
-    BDED_TOG,
-    BDED_OF, // only on the Dactyl Manuform
+    WIN_TOG,
+    WIN_OFF, // only on the Dactyl Manuform, as BDED_OF
     // Right magic key.
     MAGIC_R,
     // Quoted paste.
@@ -200,11 +200,17 @@ extern uint8_t prev_mods[PREV_KEYS_WINDOW_LENGTH];
 uint16_t prev_keycode(uint8_t i);
 keypos_t prev_keypos(uint8_t i);
 
-// Tap a key that is a dead key when `base_dead_keys` is on, followed by a space
-// in that case.
+// Tap a key that is a dead key on Windows, followed by a space in that case.
 void tap_dead_key(uint16_t keycode);
 
-bool base_dead_keys;
+// Whether the keyboard is plugged into a Windows computer, with the US Intl.
+// layout and its dead keys on the base layer, rather than into a Linux one, with US
+// Intl. with AltGr dead keys. On Windows:
+// - a space follows the dead keys like « ' » to type them as is;
+// - `, ^ and ¨ on the vowels use these dead keys instead of the AltGr ones;
+// - LAEDER is Alt instead of Compose;
+// - the key presses are not logged.
+bool is_windows;
 
 // Used to extract the basic tapping keycode from a dual-role key.
 // Example: GET_TAP_KC(MT(MOD_RSFT, KC_E)) == KC_E

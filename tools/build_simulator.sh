@@ -27,6 +27,9 @@ build_simulator() {
     for source in CONSOLE COMBO KEYCODE_STRING KEY_OVERRIDE MOUSEKEY REPEAT_KEY EXTRAKEY SEND_STRING; do
         flags+=("-D${source}_ENABLE")
     done
+    # Older commits have other names for these.
+    grep -qw is_windows "$keymap/precondition_keymap.h" \
+        || flags+=(-Dis_windows=base_dead_keys -DWIN_TOG=BDED_TOG)
     # STM32_HCLK is for matrix_output_unselect_delay(), which nothing calls here.
     (cd "$QMK" && gcc -std=gnu11 -O1 -w -fcommon -fshort-enums -fshort-wchar -funsigned-char -fno-builtin-printf \
         "${flags[@]}" -DMOUSE_ENABLE -DMOUSE_SHARED_EP -DSHARED_EP_ENABLE -DSTM32_HCLK=48000000 \
