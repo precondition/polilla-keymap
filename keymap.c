@@ -847,6 +847,7 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
             .mods             = mod_state,
             .oneshot_mods     = oneshot_mod_state,
             .tap_count        = record->tap.count,
+            .repeat_count     = get_repeat_key_count(),
             .summoned_keycode = has_summoned ? last_summoned_keycode : KC_NO,
             .summoned_text    = has_summoned ? last_summoned_text : NULL,
         });

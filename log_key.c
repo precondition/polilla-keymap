@@ -69,6 +69,7 @@ void log_key(const key_log_t *log) {
     log_hex(log->mods, 2);
     log_hex(log->oneshot_mods, 2);
     log_dec(log->tap_count);
+    log_dec(log->repeat_count);
     // Do not get both names before printing them: get_keycode_string() always
     // reuses the same buffer, so the log would say « KC_E KC_E » instead of
     // « MAGIC_R KC_E ».

@@ -17,5 +17,6 @@ typedef struct {
     uint8_t       mods;
     uint8_t       oneshot_mods;
     uint8_t       tap_count;
+    uint8_t       repeat_count; // how many times in a row QK_REP typed this key
 } key_log_t;
 void log_key(const key_log_t *log);
