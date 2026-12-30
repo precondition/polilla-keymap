@@ -273,8 +273,11 @@ static void process_caps_word(uint16_t keyc, const keyrecord_t *record) {
         case LAEDER:
             if (record->event.pressed) {
                 if (get_oneshot_mods() & MOD_MASK_SHIFT) {
+                    // One-shot Shift marks where the lowercase starts, e.g.
+                    // QMK⇧v3 types « QMKv3 ». Clear it first, or the tap of
+                    // Caps Lock would be sent with Shift.
+                    clear_oneshot_mods();
                     caps_word_disable();
-                    add_oneshot_mods(MOD_MASK_SHIFT);
                 } else {
                     caps_word_enable();
                 }
