@@ -530,19 +530,21 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
 
     case G_NAV_START ... G_NAV_END:
     {
-        static const uint8_t g_keys[] = {
+        // Not the arrows, Home and End: some Vim emulations do not know g<Home>
+        // and g<End>, e.g. VSCodeVim.
+        static const uint16_t PROGMEM g_keys[] = {
             [G_DOWN - G_NAV_START] = KC_J,
             [G_UP   - G_NAV_START] = KC_K,
             [G_HOME - G_NAV_START] = KC_0,
-            [G_END  - G_NAV_START] = KC_END,
+            [G_END  - G_NAV_START] = KC_DOLLAR,
         };
-        const uint8_t g_key = g_keys[keycode - G_NAV_START];
+        const uint16_t g_key = pgm_read_word(&g_keys[keycode - G_NAV_START]);
         if (record->event.pressed) {
             register_code(KC_G);
-            register_code(g_key);
+            register_code16(g_key);
         } else {
             unregister_code(KC_G);
-            unregister_code(g_key);
+            unregister_code16(g_key);
         }
         retv = false;
         break;
