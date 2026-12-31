@@ -49,10 +49,8 @@
 
 // Release Shift in a separate report before pressing the next key. Otherwise, rolling
 // from S(KC_1) to KC_EQL does both in one report, and the computer may type « !+ »
-// instead of « != ». Separate reports are not enough: they are only 1 ms apart (the
-// USB polling interval), so wait PROGRESSIVE_REPORT_DELAY milliseconds between them.
+// instead of « != ». If it still does, try PROGRESSIVE_REPORT_DELAY.
 #define PROGRESSIVE_KEYBOARD_REPORTS
-#define PROGRESSIVE_REPORT_DELAY 10
 
 #define DUMMY_MOD_NEUTRALIZER_KEYCODE KC_RIGHT_CTRL
 #define MODS_TO_NEUTRALIZE { MOD_BIT(KC_LEFT_ALT), MOD_BIT(KC_LEFT_GUI), MOD_BIT(KC_LEFT_ALT)|MOD_BIT(KC_LEFT_SHIFT), MOD_BIT(KC_LEFT_ALT)|MOD_BIT(KC_RIGHT_SHIFT)  }
