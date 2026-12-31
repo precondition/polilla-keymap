@@ -47,11 +47,6 @@
 // Save space on native repeat key feature.
 #define NO_ALT_REPEAT_KEY
 
-// Release Shift in a separate report before pressing the next key. Otherwise, rolling
-// from S(KC_1) to KC_EQL does both in one report, and the computer may type « !+ »
-// instead of « != ». If it still does, try PROGRESSIVE_REPORT_DELAY.
-#define PROGRESSIVE_KEYBOARD_REPORTS
-
 #define DUMMY_MOD_NEUTRALIZER_KEYCODE KC_RIGHT_CTRL
 #define MODS_TO_NEUTRALIZE { MOD_BIT(KC_LEFT_ALT), MOD_BIT(KC_LEFT_GUI), MOD_BIT(KC_LEFT_ALT)|MOD_BIT(KC_LEFT_SHIFT), MOD_BIT(KC_LEFT_ALT)|MOD_BIT(KC_RIGHT_SHIFT)  }
 
