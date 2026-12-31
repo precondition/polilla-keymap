@@ -6,6 +6,8 @@
 //
 // simulator type KEY…             prints what each key types
 // simulator random SEED EVENTS    presses random keys and prints everything
+// simulator seq STEP…             +KEY presses, _KEY releases and a number waits
+//                                 that many ms. Prints everything.
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -120,7 +122,7 @@ static uint8_t find_key(const char *name) {
     static const struct { const char *name; uint16_t keycode; } names[] = {
         {"MAGIC_L", MAGIC_L}, {"MAGIC_R", MAGIC_R}, {"REP", QK_REP}, {"SHIFT", OS_RSFT}, {"SPACE", KC_SPC},
         {"ENTER", KC_ENT}, {"ESC", KC_ESC}, {"TAB", KC_TAB}, {"BSPC", KC_BSPC}, {"LAEDER", LAEDER},
-        {"WIN_TOG", WIN_TOG}, {"é", E_ACUTE}, {"è", E_GRAVE}, {"ç", C_CDILA}, {"'", KC_QUOT}, {".", KC_DOT},
+        {"SYM", OSL(_SYM)}, {"WIN_TOG", WIN_TOG}, {"é", E_ACUTE}, {"è", E_GRAVE}, {"ç", C_CDILA}, {"'", KC_QUOT}, {".", KC_DOT},
         {"-", KC_MINS}, {"/", KC_SLSH}, {":", KC_COLN},
     };
     unsigned row, col;
@@ -166,6 +168,20 @@ static void type(int count, char **keys) {
         }
         putchar('\n');
     }
+}
+
+static void sequence(int count, char **steps) {
+    for (int i = 0; i < count; ++i) {
+        const char *step = steps[i];
+        if (step[0] == '+') {
+            press(find_key(step + 1));
+        } else if (step[0] == '_') {
+            release(find_key(step + 1));
+        } else {
+            run(atoi(step));
+        }
+    }
+    run(500);
 }
 
 static uint32_t seed;
@@ -216,9 +232,10 @@ static void type_randomly(uint32_t events) {
 }
 
 int main(int argc, char **argv) {
+    const bool is_sequence = argc > 2 && strcmp(argv[1], "seq") == 0;
     is_random = argc == 4 && strcmp(argv[1], "random") == 0;
-    if (!is_random && (argc < 3 || strcmp(argv[1], "type") != 0)) {
-        fprintf(stderr, "Usage: %s type KEY… | random SEED EVENTS\n", argv[0]);
+    if (!is_random && !is_sequence && (argc < 3 || strcmp(argv[1], "type") != 0)) {
+        fprintf(stderr, "Usage: %s type KEY… | random SEED EVENTS | seq STEP…\n", argv[0]);
         return 1;
     }
     timer_init();
@@ -226,7 +243,10 @@ int main(int argc, char **argv) {
     keyboard_init();
     host_set_driver(&driver);
     run(1000);
-    if (is_random) {
+    if (is_sequence) {
+        is_random = true; // print every report
+        sequence(argc - 2, argv + 2);
+    } else if (is_random) {
         seed = atoi(argv[2]) * 2654435761u + 1;
         type_randomly(atoi(argv[3]));
     } else {

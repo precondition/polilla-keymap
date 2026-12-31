@@ -59,6 +59,7 @@ The shell scripts need `qmk_firmware` in `~/qmk_firmware` or `$QMK_HOME`.
 
 - [`tools/type.sh`](tools/type.sh): show what keys type without flashing, e.g. `tools/type.sh b e MAGIC_L`
 - [`tools/compare_typing.sh`](tools/compare_typing.sh): compare the output of two versions on random key presses
+- [`tools/compare_rolls.py`](tools/compare_rolls.py): compare what rolled keys type with two versions of QMK
 - [`tools/compare_size.sh`](tools/compare_size.sh): compare the firmware size of several versions
 - [`tools/draw_keymap.py`](tools/draw_keymap.py): draw the [still image](visualization/base_SYM_NAV_layers.svg) of the keymap, which compiling also does
 - [`tools/animate_typing.py`](tools/animate_typing.py): make the animation above, or type something else, e.g. `tools/animate_typing.py -o between.webp b e MAGIC_L`
