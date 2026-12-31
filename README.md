@@ -40,6 +40,13 @@ The diagrams of all the layers are in [`keymap.c`](keymap.c).
 
 `«` and `»` need the Menu key to be the Compose key.
 
+## Required features
+
+New features and fixes take a very long time to get merged into QMK so, meanwhile, I cherry-pick pending pull requests on top of `develop` in my own fork to use them. Below is the list of PRs that are required for this keymap to work properly:
+
+1. [Fix OSL clearing key being released twice](https://github.com/qmk/qmk_firmware/pull/26323) by @94xhn: Used to keep the key logs clean. Without it, the key pressed after tapping a one-shot layer key such as `OSL SYM` is logged with two releases for a single press. It also lets that key be held instead of being released as soon as it is pressed.
+2. [Fix weak mods to clear properly when key presses are delayed by tap-hold handling](https://github.com/qmk/qmk_firmware/pull/26625) by @getreuer: Used to roll symbols while holding `OSL SYM`. Without it, the Shift of a symbol can leak onto the next one, e.g. « != » comes out as « !+ ».
+
 ## Build
 
 Clone or link this repository as `keyboards/polilla/rev1/keymaps/precondition` in `qmk_firmware`, then:
