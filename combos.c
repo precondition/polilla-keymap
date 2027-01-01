@@ -10,18 +10,22 @@
 
 enum combo_events {
     PT_Z,
+    SC_SC,
     KB_GRAVE,
     NL_NL,
     OA_OA,
 };
 
 const uint16_t PROGMEM P_T_COMBO[]        = {KC_P,     HOME_T,  COMBO_END};
+// S first: the key logs list the keys of a combo in the order of its array.
+const uint16_t PROGMEM S_C_COMBO[]        = {HOME_S,   KC_C,    COMBO_END};
 const uint16_t PROGMEM K_B_COMBO[]        = {KC_K,     KC_B,    COMBO_END};
 const uint16_t PROGMEM N_L_COMBO[]        = {HOME_N,   KC_L,    COMBO_END};
 const uint16_t PROGMEM O_A_COMBO[]        = {KC_O,     HOME_A,  COMBO_END};
 
 combo_t key_combos[] = {
     [PT_Z]            = COMBO(P_T_COMBO, KC_Z),
+    [SC_SC]           = COMBO_ACTION(S_C_COMBO),
     [KB_GRAVE]        = COMBO(K_B_COMBO, KC_GRAVE),
     [NL_NL]           = COMBO_ACTION(N_L_COMBO),
     [OA_OA]           = COMBO_ACTION(O_A_COMBO),
@@ -43,6 +47,12 @@ static void summon_combo_key(uint16_t keycode, uint8_t row, uint8_t col) {
 
 void process_combo_event(uint16_t combo_index, bool pressed) {
     switch (combo_index) {
+        case SC_SC:
+            if (pressed) {
+                summon_combo_key(KC_S, 2, 3);
+                summon_combo_key(KC_C, 1, 3);
+            }
+            break;
         case NL_NL:
             if (pressed) {
                 summon_combo_key(KC_N, 2, 2);
