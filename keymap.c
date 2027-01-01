@@ -373,6 +373,64 @@ static void push_prev_key(const keyrecord_t *record, uint16_t keycode, uint8_t m
     prev_mods[0] = mods;
 }
 
+// Summons a key like the adaptive swaps do. QMK does not remember the keys of a
+// COMBO_ACTION, so this also adds the key to the history for the magic and repeat keys.
+// The position is the one of the key in the matrix.
+static void summon_combo_key(uint16_t keycode, uint8_t row, uint8_t col) {
+    // Same mods as what QMK remembers. Before summon(), which uses up the one-shot mods.
+    const uint8_t mods = get_mods() | get_weak_mods() | get_oneshot_mods();
+    summon(keycode);
+    keyrecord_t record = {.event = MAKE_KEYEVENT(row, col, true), .keycode = keycode};
+    set_last_record(keycode, &record);
+    set_last_mods(mods);
+    push_prev_key(&record, keycode, mods);
+}
+
+// The L + N combo types L, waits for the next key and types N after it, to avoid
+// the SFS of « lan », « len », « lin », « lon », « il n'y », etc.
+static bool is_n_waiting = false;
+// Set while the next key is being processed, if N must follow it.
+static bool is_n_due = false;
+
+// Whether N can follow this key. Not after the shortcuts and the keys that do not
+// type any character, e.g. Backspace: they cancel it.
+static bool can_precede_waiting_n(uint16_t keycode, uint8_t mods) {
+    if (mods & ~MOD_MASK_SHIFT) { return false; }
+    switch (keycode) {
+        case A_GRAVE:
+        case E_ACUTE:
+        case E_GRAVE:
+        case MAGIC_L:
+        case MAGIC_R:
+            return true;
+
+        default:
+            return keycode_to_ascii(keycode) >= ' ';
+    }
+}
+
+static void type_waiting_n(void) {
+    is_n_due = false;
+    // The AltGr of E_ACUTE, which is still pressed, would type « ñ ».
+    clear_weak_mods();
+    summon_combo_key(KC_N, 2, 2);
+#ifdef CONSOLE_ENABLE
+    // Like the keys of the combos
+    if (!is_windows) {
+        for (int8_t pressed = 1; pressed >= 0; --pressed) {
+            log_key(&(key_log_t){
+                .keycode = KC_N,
+                .row     = 254,
+                .col     = 254,
+                .layers  = layer_state|default_layer_state,
+                .pressed = pressed,
+                .mods    = get_mods(),
+            });
+        }
+    }
+#endif
+}
+
 // Index of the key that prev_records[i] stands for, skipping QK_REP entries.
 static uint8_t resolve_prev_rep(uint8_t i) {
     while (i < PREV_KEYS_WINDOW_LENGTH - 1 && prev_records[i].keycode == QK_REP) {
@@ -837,6 +895,12 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
             if (should_push_prev_key) {
                 push_prev_key(get_last_record(), get_last_keycode(), get_last_mods());
                 should_push_prev_key = false;
+
+                // QK_REP does not come here, so N also waits for the key after it:
+                // L + N, QK_REP, E types « llen ».
+                const bool is_l_combo = keycode == KC_L && record->event.type == COMBO_EVENT;
+                is_n_due = is_n_waiting && !is_l_combo && can_precede_waiting_n(get_last_keycode(), get_last_mods());
+                is_n_waiting = is_l_combo;
             }
         } else if (is_rep2_replaying) {
             // Keys replayed by REP2 enter the history as themselves.
@@ -872,6 +936,11 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
     }
 #endif
 
+    // Otherwise QMK has not typed the key yet: see post_process_record_user.
+    if (is_n_due && !retv) {
+        type_waiting_n();
+    }
+
     return retv;
 };
 
@@ -891,6 +960,10 @@ void post_process_record_user(uint16_t keycode, keyrecord_t *record) {
                 tap_code_delay(KC_SPACE, DEAD_KEY_TAP_DELAY);
             }
             break;
+    }
+
+    if (is_n_due) {
+        type_waiting_n();
     }
 }
 

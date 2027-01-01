@@ -12,7 +12,7 @@ enum combo_events {
     PT_Z,
     SC_SC,
     KB_GRAVE,
-    NL_NL,
+    NL_L,
     OA_OA,
 };
 
@@ -27,23 +27,11 @@ combo_t key_combos[] = {
     [PT_Z]            = COMBO(P_T_COMBO, KC_Z),
     [SC_SC]           = COMBO_ACTION(S_C_COMBO),
     [KB_GRAVE]        = COMBO(K_B_COMBO, KC_GRAVE),
-    [NL_NL]           = COMBO_ACTION(N_L_COMBO),
+    // The N comes after the next key, see is_n_waiting in keymap.c. Not a COMBO_ACTION,
+    // which would type L before a mod-tap that is still held, e.g. the A of « along ».
+    [NL_L]            = COMBO(N_L_COMBO, KC_L),
     [OA_OA]           = COMBO_ACTION(O_A_COMBO),
 };
-
-// Summons a key like the adaptive swaps do. QMK does not remember the keys of a
-// COMBO_ACTION, so this also adds the key to the history for the magic and repeat keys.
-// The position is the one of the key in the matrix.
-// QMK includes this file after keymap.c, where push_prev_key() is.
-static void summon_combo_key(uint16_t keycode, uint8_t row, uint8_t col) {
-    // Same mods as what QMK remembers. Before summon(), which uses up the one-shot mods.
-    const uint8_t mods = get_mods() | get_weak_mods() | get_oneshot_mods();
-    summon(keycode);
-    keyrecord_t record = {.event = MAKE_KEYEVENT(row, col, true), .keycode = keycode};
-    set_last_record(keycode, &record);
-    set_last_mods(mods);
-    push_prev_key(&record, keycode, mods);
-}
 
 void process_combo_event(uint16_t combo_index, bool pressed) {
     switch (combo_index) {
@@ -53,16 +41,15 @@ void process_combo_event(uint16_t combo_index, bool pressed) {
                 summon_combo_key(KC_C, 1, 3);
             }
             break;
-        case NL_NL:
-            if (pressed) {
-                summon_combo_key(KC_N, 2, 2);
-                summon_combo_key(KC_L, 1, 2);
-            }
-            break;
         case OA_OA:
             if (pressed) {
                 summon_combo_key(KC_O, 1, 9);
                 summon_combo_key(KC_A, 2, 9);
+                // « loan »
+                if (is_n_waiting) {
+                    is_n_waiting = false;
+                    type_waiting_n();
+                }
             }
             break;
     }
