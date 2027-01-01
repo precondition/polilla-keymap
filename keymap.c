@@ -27,7 +27,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
  * ├───────┼───────┼───────┼───────┼───────┼───────┤                    ├───────┼───────┼───────┼───────┼───────┼───────┤
  * │QK_REP │  R/◆  │  N/⎇  │  S/⇧  │  T/⎈  │   B   │                    │   H   │  ⏎/⎈  │1-SHOT⇧│  A/⎇  │  I/◆  │  . ,  │
  * ├───────┼───────┼───────┼───────┼───────┼───────┼───────┐    ┌───────┼───────┼───────┼───────┼───────┼───────┼───────┤
- * │   J   │  ESC  │⇥/AltGr│   G   │   D   │   V   │Click L│    │Click R│  ' "  │ BSPC  │   W   │  / ?  │  : ;  │Ctrl+C │
+ * │   J   │  ESC  │⇥/AltGr│   G   │   D   │   V   │Click L│    │Click R│  ' "  │ BSPC  │   W   │  / ?  │  : ;  │  ( )  │
  * └───────┴───────┼───────┼───────┼───────┼───────┼───────┤    ├───────┼───────┼───────┼───────┼───────┼───────┴───────┘
  *                 │TG WIN │   Ç   │OSL NAV│  SPC  │MAGIC_L│    │MAGIC_R│E/NAV3 │OSL SYM│  ⇧+W  │XYLOCUP│
  *                 └───────┴───────┴───────┴───────┴───────┘    └───────┴───────┴───────┴───────┴───────┘
@@ -36,7 +36,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
            UNDO, REDO  ,DED_CIR, BNAV  , KC_F4 , KC_F5 ,                 DED_UML,LAEDER,E_GRAVE,E_ACUTE, KC_F10, KC_F11,
         KC_Q   , KC_X  , KC_L  , KC_C  , KC_P  , KC_K  ,                 KC_F   , KC_M  , KC_U  ,  KC_O ,  KC_Y ,KC_MINS,
         QK_REP , HOME_R, HOME_N, HOME_S, HOME_T, KC_B  ,                 KC_H   ,HOMERET,OS_RSFT, HOME_A, HOME_I, KC_DOT,
- KC_J   , KC_ESC,RALT_T(KC_TAB), KC_G  , KC_D  , KC_V  ,MS_BTN1, MS_BTN2,KC_QUOT,KC_BSPC, KC_W  ,KC_SLSH,KC_COLN,C(KC_C),
+ KC_J   , KC_ESC,RALT_T(KC_TAB), KC_G  , KC_D  , KC_V  ,MS_BTN1, MS_BTN2,KC_QUOT,KC_BSPC, KC_W  ,KC_SLSH,KC_COLN,PARENS ,
 
                        WIN_TOG,C_CDILA,OSL(_NAV), KC_SPC,MAGIC_L, MAGIC_R, HOME_E,OSL(_SYM),S(KC_W),XYLOCUP
   ),
@@ -289,6 +289,7 @@ static void process_caps_word(uint16_t keyc, const keyrecord_t *record) {
         case DED_UML:
         case KC_BSPC:
         case KC_LPRN:
+        case PARENS:
         case KC_MINS:
         case KC_PIPE:
         case KC_RPRN:
@@ -574,6 +575,18 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
             tap_code(KC_ENTER);
             tap_code(KC_UP);
             tap_code(KC_TAB);
+        }
+        retv = false;
+        break;
+
+    case PARENS:
+        if (record->event.pressed) {
+            static bool is_closing = false;
+            // It is magic because this keycode is stateful and depends on keys
+            // typed before.
+            summon_replacement(is_closing ? KC_RPRN : KC_LPRN);
+            has_summoned = true;
+            is_closing = !is_closing;
         }
         retv = false;
         break;
@@ -1025,6 +1038,7 @@ KEYCODE_STRING_NAMES_USER(
     KEYCODE_STRING_NAME(QOTPAST),
     KEYCODE_STRING_NAME(LAEDER),
     KEYCODE_STRING_NAME(REP2),
+    KEYCODE_STRING_NAME(PARENS),
 
     KEYCODE_STRING_NAME(NAV),
     KEYCODE_STRING_NAME(GNAV),

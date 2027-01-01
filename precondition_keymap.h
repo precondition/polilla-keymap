@@ -180,6 +180,8 @@ enum custom_keycodes {
     // Like QK_REP but repeats the last two keys (with their mods), e.g.
     // « ↓␣ » or « ⇧⇥⏎ ».
     REP2,
+    // Alternates between ( and ).
+    PARENS,
 };
 
 
