@@ -400,10 +400,10 @@ static const char magic_right_rules[] =
 
     // rationale: typing reduction and avoid the outward roll from the bottom row to
     // the top one.
-    // ngram: « way » (0.01536%)
+    // ngram: « way » (0.01417%)
     // examples: « way »,  « always »,  « away »,  « anyway »
     /*
-     * Without a space because only 56% of « way » come before one, and 31% come
+     * Without a space because only 55% of « way » come before one, and 30% come
      * before « s ». It is on MAGIC_R because MAGIC_L and KC_SPC would be a SFB.
      */
     RULE("w", "ay")
