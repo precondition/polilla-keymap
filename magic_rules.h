@@ -414,6 +414,14 @@ static const char magic_right_rules[] =
     // Make typing « update » and « updating » more comfortable.
     RULE("up", "date")
 
+    // rationale: typing reduction and avoid SFB.
+    // ngram: « ption » (0.01081%)
+    // examples: « option », « exception », « encryption », « subscription »
+    /*
+     * MAGIC_L still types « t », e.g. « optimal », « except ».
+     */
+    RULE("p", "tion")
+
     // MAGIC_R after a space types « the »: make it easier to type « there » and
     // « these » without SFS.
     RULE(" ther", "e")
