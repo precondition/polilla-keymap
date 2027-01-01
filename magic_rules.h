@@ -258,6 +258,15 @@ static const char magic_right_rules[] =
     RULE(ANY_OF(" mfh'\"k") "a", "o")
     RULE("a", HOME_OF_PENULTIMATE)
 
+    // rationale: typing reduction and avoid SFS.
+    // ngram: « scre » (0.00500%)
+    // examples: « screen », « screenshot »
+    /*
+     * After the combo S + C. « scr » is the combo then R, and S MAGIC_L MAGIC_R
+     * still types « scr ». This must stay before « c » → « es ».
+     */
+    RULE("sc", "reen")
+
     // rationale: avoid SFS.
     // ngram: « ces » (0.03377%)
     // examples: « ␣ces␣ »,  « access »,  « exercices »,  « process »
