@@ -3,6 +3,7 @@
 
 #include QMK_KEYBOARD_H
 #include "precondition_keymap.h"
+#include "magic_rules_engine.h"
 #ifdef CONSOLE_ENABLE
 #include "log_key.h"
 #endif
@@ -26,18 +27,32 @@ combo_t key_combos[] = {
     [OA_OA]           = COMBO_ACTION(O_A_COMBO),
 };
 
+// Summons a key like the adaptive swaps do. QMK does not remember the keys of a
+// COMBO_ACTION, so this also adds the key to the history for the magic and repeat keys.
+// The position is the one of the key in the matrix.
+// QMK includes this file after keymap.c, where push_prev_key() is.
+static void summon_combo_key(uint16_t keycode, uint8_t row, uint8_t col) {
+    // Same mods as what QMK remembers. Before summon(), which uses up the one-shot mods.
+    const uint8_t mods = get_mods() | get_weak_mods() | get_oneshot_mods();
+    summon(keycode);
+    keyrecord_t record = {.event = MAKE_KEYEVENT(row, col, true), .keycode = keycode};
+    set_last_record(keycode, &record);
+    set_last_mods(mods);
+    push_prev_key(&record, keycode, mods);
+}
+
 void process_combo_event(uint16_t combo_index, bool pressed) {
     switch (combo_index) {
         case NL_NL:
             if (pressed) {
-                tap_code(KC_N);
-                tap_code(KC_L);
+                summon_combo_key(KC_N, 2, 2);
+                summon_combo_key(KC_L, 1, 2);
             }
             break;
         case OA_OA:
             if (pressed) {
-                tap_code(KC_O);
-                tap_code(KC_A);
+                summon_combo_key(KC_O, 1, 9);
+                summon_combo_key(KC_A, 2, 9);
             }
             break;
     }
