@@ -247,6 +247,18 @@ static const char magic_left_rules[] =
     // ngram: « ⎋:x⏎ »
     RULE("\e", ":x\n")
 
+    // Exception to the « however » rule below.
+    // examples: « showed », « shower »
+    RULE("show" BY_MAGIC_R, "e")
+
+    // rationale: typing reduction.
+    // ngram: « however » (TODO%)
+    /*
+     * H, MAGIC_R (« ow »), MAGIC_L (« ever »).
+     * « howe » is almost always followed by « ver ».
+     */
+    RULE("how" BY_MAGIC_R, "ever")
+
     // rationale: avoid SFB.
     // ngram: « <MAGIC_R>e »
     RULE(BY_MAGIC_R, "e");
@@ -485,6 +497,18 @@ static const char magic_right_rules[] =
     // ngram: « ␣the » (TODO%)
     // examples: « git commit the »
     RULE(" " BY_MAGIC_R, "the")
+
+    // Exception to the « however » rule below.
+    // examples: « showed », « shower »
+    RULE("show" BY_MAGIC_R, "e")
+
+    // rationale: typing reduction.
+    // ngram: « however » (TODO%)
+    // H, MAGIC_R (« ow »), MAGIC_R (« ever »), like with MAGIC_L.
+    RULE("how" BY_MAGIC_R, "ever")
+
+    // rationale: consistency with MAGIC_L.
+    // ngram: « <MAGIC_R>e »
     RULE(BY_MAGIC_R, "e")
 
     // rationale: avoid redirect and typos.
