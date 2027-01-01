@@ -89,6 +89,14 @@ static const struct {
 #define RULE(before, summoned) before "\0" summoned "\0"
 
 static const char magic_left_rules[] =
+    // rationale: avoid SFB and SFS.
+    // ngram: « dapt » (0.00148%)
+    // examples: « adapt », « adapter », « adaptation »
+    /*
+     * MAGIC_R types « adata », e.g. « metadata ».
+     */
+    RULE("ada", "pt")
+
     // rationale: avoid SFB.
     // ngram: « ao » (0.00980%)
     // examples: « août », « lmao »,  « chaos », « kaomoji »
