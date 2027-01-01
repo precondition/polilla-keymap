@@ -269,8 +269,6 @@ static void process_caps_word(uint16_t keyc, const keyrecord_t *record) {
         case MAGIC_L:
         case MAGIC_R:
         case GET_TAP_KC(MAGIC_L):
-        // LAEDER can type « n » (adaptive key), so it never ends caps word.
-        case LAEDER:
             if (record->event.pressed) {
                 if (get_oneshot_mods() & MOD_MASK_SHIFT) {
                     // One-shot Shift marks where the lowercase starts, e.g.
@@ -410,18 +408,14 @@ static bool is_within_adaptive_key_term(const keyrecord_t *record) {
         && TIMER_DIFF_16(record->event.time, prev_records[0].event.time) < ADAPTIVE_KEY_TERM;
 }
 
-// Whether the key being pressed comes after L[AEUIOY], for the L_X L_N adaptive swap
-// and the L[AEUIOY] LAEDER adaptive key. Also after a repeated L,
-// e.g. « fallen », which the swap excludes. Shift is allowed on any of the keys,
-// e.g. « Lan », « LAN », and the summoned letter follows the current Shift. Not if any
-// of the keys has another mod (held or one-shot), and only within ADAPTIVE_KEY_TERM of
-// the vowel, like the CP CK adaptive swap. Not after the L of the GAMING layer, which
-// is a mod-tap.
+// Whether the key being pressed comes after L[AEUIOY], for the L_X L_N adaptive swap.
+// Shift is allowed on any of the keys, e.g. « Lan », « LAN », and the summoned letter
+// follows the current Shift. Not if any of the keys has another mod (held or one-shot),
+// and only within ADAPTIVE_KEY_TERM of the vowel, like the CP CK adaptive swap. Not
+// after the L of the GAMING layer, which is a mod-tap.
 static bool is_after_l_vowel(const keyrecord_t *record) {
-    const uint8_t l_index = resolve_prev_rep(1);
-    const bool has_mods = (get_mods() | get_oneshot_mods()
-        | prev_mods[0] | prev_mods[1] | prev_mods[l_index]) & ~MOD_MASK_SHIFT;
-    return prev_keycode(l_index) == KC_L
+    const bool has_mods = (get_mods() | get_oneshot_mods() | prev_mods[0] | prev_mods[1]) & ~MOD_MASK_SHIFT;
+    return prev_keycode(1) == KC_L
         && is_vowel_keycode(prev_keycode(0))
         && !has_mods
         && is_within_adaptive_key_term(record);
@@ -764,7 +758,7 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
     // by the SFS-1 of QK_REP and X.
     case HOME_N:
         // Not when it is held for Alt
-        if (record->event.pressed && record->tap.count > 0 && prev_keycode(1) != QK_REP && is_after_l_vowel(record)) {
+        if (record->event.pressed && record->tap.count > 0 && is_after_l_vowel(record)) {
             summon_replacement(KC_X);
             has_summoned = true;
             retv = false;
@@ -777,7 +771,7 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
     // To eliminate the SFS on the common « i_y » skipgram.
     case KC_X:
     case KC_Y:
-        if (record->event.pressed && keycode == KC_X && prev_keycode(1) != QK_REP && is_after_l_vowel(record)) {
+        if (record->event.pressed && keycode == KC_X && is_after_l_vowel(record)) {
             summon_replacement(KC_N);
             has_summoned = true;
             retv = false;
@@ -829,21 +823,12 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
 
     case LAEDER:
         // The keycode registered on press, so that the release unregisters
-        // the same one even if the mods or the history changed in between.
+        // the same one even if the mods changed in between.
         static uint16_t laeder_keycode = KC_NO;
         if (record->event.pressed) {
-            // Adaptive key: L[AEUIOY] LAEDER → L[AEUIOY]N
-            // E.g. « lan », « len », « lun », « lin », « lon », « lyn ».
-            // Also after a repeated L, e.g. « fallen », « pollen ».
-            if (is_after_l_vowel(record)) {
-                summon_replacement(KC_N);
-                has_summoned = true;
-                laeder_keycode = KC_NO; // nothing to release
-            } else {
-                const bool is_shift_on = (mod_state | oneshot_mod_state) & MOD_MASK_SHIFT;
-                laeder_keycode = is_windows ^ is_shift_on ? KC_LALT : COMPOSE;
-                register_code(laeder_keycode);
-            }
+            const bool is_shift_on = (mod_state | oneshot_mod_state) & MOD_MASK_SHIFT;
+            laeder_keycode = is_windows ^ is_shift_on ? KC_LALT : COMPOSE;
+            register_code(laeder_keycode);
         } else {
             unregister_code(laeder_keycode);
         }
