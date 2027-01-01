@@ -287,6 +287,20 @@ static const char magic_left_rules[] =
     RULE(BY_MAGIC_R, "e");
 
 static const char magic_right_rules[] =
+    // rationale: avoid SFS.
+    // ngram: « dap » (0.00846%), « kip » (0.00335%), « kap » (0.00201%),
+    // « dup » (0.00194%), « kup » (0.00148%), « vap » (0.00119%)
+    // examples: « adapt », « duplicate », « skip », « backup »
+    /*
+     * MAGIC_L still types « t », but « o » after « ka » and « b » after « ku ». Not for
+     * « bu », « bi » and « di », where MAGIC_R is useful to type « but␣ », « bit␣ » and
+     * « dit␣ ».
+     * This must stay before the rules of « a », « i » and « u ».
+     */
+    RULE(ANY_OF("dkv") "a", "p")
+    RULE(ANY_OF("dk") "u", "p")
+    RULE("ki", "p")
+
     // rationale: avoid SFB.
     // ngram: « ao » (0.00980%)
     // examples: « août », « lmao »,  « chaos », « kaomoji »
