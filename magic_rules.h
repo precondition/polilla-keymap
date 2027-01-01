@@ -113,6 +113,14 @@ static const char magic_left_rules[] =
      */
     RULE("re", "q")
 
+    // rationale: avoid SFB and SFS.
+    // ngram: « epth » (0.00112%)
+    // examples: « depth »
+    /*
+     * « dept » (0.00111%) is almost always followed by « h ».
+     */
+    RULE("dep", "th")
+
     // rationale: avoid SFS.
     // ngram: « ved␣ » (TODO%)
     // examples: « moved »,  « removed »,  « served »,  « solved »
