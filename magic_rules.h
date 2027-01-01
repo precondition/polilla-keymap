@@ -3,7 +3,7 @@
 
 #pragma once
 
-/* Magic rules version 8.0 */
+/* Magic rules version 9.0 */
 
 /*
  * "Magic key" is AKL jargon (https://layouts.wiki/reference/terminology/magic/).
