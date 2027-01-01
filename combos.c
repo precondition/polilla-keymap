@@ -9,19 +9,19 @@
 #endif
 
 enum combo_events {
-    BV_Z,
+    PT_Z,
     KB_GRAVE,
     NL_NL,
     OA_OA,
 };
 
-const uint16_t PROGMEM B_V_COMBO[]        = {KC_B,     KC_V,    COMBO_END};
+const uint16_t PROGMEM P_T_COMBO[]        = {KC_P,     HOME_T,  COMBO_END};
 const uint16_t PROGMEM K_B_COMBO[]        = {KC_K,     KC_B,    COMBO_END};
 const uint16_t PROGMEM N_L_COMBO[]        = {HOME_N,   KC_L,    COMBO_END};
 const uint16_t PROGMEM O_A_COMBO[]        = {KC_O,     HOME_A,  COMBO_END};
 
 combo_t key_combos[] = {
-    [BV_Z]            = COMBO(B_V_COMBO, KC_Z),
+    [PT_Z]            = COMBO(P_T_COMBO, KC_Z),
     [KB_GRAVE]        = COMBO(K_B_COMBO, KC_GRAVE),
     [NL_NL]           = COMBO_ACTION(N_L_COMBO),
     [OA_OA]           = COMBO_ACTION(O_A_COMBO),
