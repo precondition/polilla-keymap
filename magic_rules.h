@@ -277,6 +277,11 @@ static const char magic_left_rules[] =
      */
     RULE("how" BY_MAGIC_R, "ever")
 
+    // rationale: typing reduction.
+    // ngram: « keyb » (0.03219%)
+    // K, MAGIC_R (« ey »), MAGIC_L (« board »).
+    RULE("key" BY_MAGIC_R, "board")
+
     // rationale: avoid SFB.
     // ngram: « <MAGIC_R>e »
     RULE(BY_MAGIC_R, "e");
@@ -360,6 +365,15 @@ static const char magic_right_rules[] =
     // ngram: « jour » (TODO%)
     // examples: « jour », « bonjour », « aujourd'hui », « journey »
     RULE("j", "our")
+
+    // rationale: typing reduction.
+    // ngram: « key » (0.16374%)
+    // examples: « key », « keyboard », « keymap », « keycode »
+    /*
+     * On MAGIC_R because 57% of « key » come after a space: MAGIC_L would be a left
+     * thumb SFS. MAGIC_L still types « kt ».
+     */
+    RULE("k", "ey")
 
     // examples: « along »,  « alone »,  « alongside »,   « pantalon »,   « standalone »,
     // Otherwise, the default rule avoids a SFB, e.g. « ln -s ».
