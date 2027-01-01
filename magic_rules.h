@@ -139,6 +139,10 @@ static const char magic_left_rules[] =
     // ngram: « ␣⇧I␣w »
     // examples: « I was »,  « I would »,  « I want »,  « I wonder », « I wish »
     RULE(" i", " w")
+    // rationale: reduce typing. With its space to avoid a left thumb SFB.
+    // MAGIC_R can follow: W, I, MAGIC_L, MAGIC_R gives « with the ».
+    // ngram: « with␣ »
+    RULE("wi", "th ")
     RULE("i", HOME_OF_PENULTIMATE)
 
     // examples: « alors »
@@ -330,6 +334,10 @@ static const char magic_right_rules[] =
     // ngram: « gic »
     // examples: « logic »,  « magic »,  « logical »,  « logiciel »
     RULE("gi", "c")
+
+    // Without the space that MAGIC_L types.
+    // examples: « without », « within », « with, »
+    RULE("wi", "th")
 
     // rationale: avoid SFS.
     RULE("i", HOME_OF_PENULTIMATE)
