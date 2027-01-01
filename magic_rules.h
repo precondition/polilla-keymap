@@ -114,10 +114,10 @@ static const char magic_left_rules[] =
     RULE("re", "q")
 
     // rationale: avoid SFB and SFS.
-    // ngram: « epth » (0.00112%)
-    // examples: « depth »
+    // ngram: « depth » (0.00110%)
     /*
-     * « dept » (0.00111%) is almost always followed by « h ».
+     * 93% of « dept » come before « h ». Without a space because only 25% of « depth »
+     * come before one. MAGIC_R can follow to type it.
      */
     RULE("dep", "th")
 
