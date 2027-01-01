@@ -410,17 +410,18 @@ static bool is_within_adaptive_key_term(const keyrecord_t *record) {
         && TIMER_DIFF_16(record->event.time, prev_records[0].event.time) < ADAPTIVE_KEY_TERM;
 }
 
-// Whether the key being pressed should type « n » after L[AEUIOY], for the
-// L[AEUIOY] LAEDER adaptive key. Also after a repeated L,
+// Whether the key being pressed comes after L[AEUIOY], for the L_X L_N adaptive swap
+// and the L[AEUIOY] LAEDER adaptive key. Also after a repeated L,
 // e.g. « fallen ». Shift is allowed on any of the keys, e.g. « Lan », « LAN »,
-// and the summoned « n » follows the current Shift. Not if any of the keys has
+// and the summoned letter follows the current Shift. Not if any of the keys has
 // another mod (held or one-shot), and only within ADAPTIVE_KEY_TERM of the
-// vowel, like the CP CK adaptive swap.
-static bool should_type_n_after_l_vowel(const keyrecord_t *record) {
+// vowel, like the CP CK adaptive swap. Not after the L of the GAMING layer, which
+// is a mod-tap.
+static bool is_after_l_vowel(const keyrecord_t *record) {
     const uint8_t l_index = resolve_prev_rep(1);
     const bool has_mods = (get_mods() | get_oneshot_mods()
         | prev_mods[0] | prev_mods[1] | prev_mods[l_index]) & ~MOD_MASK_SHIFT;
-    return GET_TAP_KC(prev_keycode(l_index)) == KC_L
+    return prev_keycode(l_index) == KC_L
         && is_vowel_keycode(prev_keycode(0))
         && !has_mods
         && is_within_adaptive_key_term(record);
@@ -756,10 +757,30 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
         retv = true;
         break;
 
+    // Adaptive swap: L_X L_N, with a vowel in between
+    // To eliminate the SFS of « lan », « len », « lin », « lon », etc. N types the X
+    // of « relax », « flex », etc. The other half is in the case of KC_X.
+    case HOME_N:
+        // Not when it is held for Alt
+        if (record->event.pressed && record->tap.count > 0 && is_after_l_vowel(record)) {
+            summon_replacement(KC_X);
+            has_summoned = true;
+            retv = false;
+            break;
+        }
+        retv = true;
+        break;
+
     // Adaptive swap: I_X I_Y
     // To eliminate the SFS on the common « i_y » skipgram.
     case KC_X:
     case KC_Y:
+        if (record->event.pressed && keycode == KC_X && is_after_l_vowel(record)) {
+            summon_replacement(KC_N);
+            has_summoned = true;
+            retv = false;
+            break;
+        }
         if (record->event.pressed
                 && is_within_adaptive_key_term(record)
                 && get_last_mods() == get_mods()
@@ -812,7 +833,7 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
             // Adaptive key: L[AEUIOY] LAEDER → L[AEUIOY]N
             // E.g. « lan », « len », « lun », « lin », « lon », « lyn ».
             // Also after a repeated L, e.g. « fallen », « pollen ».
-            if (should_type_n_after_l_vowel(record)) {
+            if (is_after_l_vowel(record)) {
                 summon_replacement(KC_N);
                 has_summoned = true;
                 laeder_keycode = KC_NO; // nothing to release
