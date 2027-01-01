@@ -25,7 +25,7 @@ The diagrams of all the layers are in [`keymap.c`](keymap.c).
 ## Features
 
 - **XYLOCUP**: deranged-looking alpha layout optimized for my real typing habits, not Alice in Wonderland and monkeytype en200.
-- **Magic keys**: what `MAGIC_L` and `MAGIC_R` type depends on the previous keys, e.g. <kbd>B</kbd> <kbd>E</kbd> <kbd>MAGIC_L</kbd> → « between ». The rules are in [`magic_rules.h`](magic_rules.h).
+- **Magic keys**: what `MAGIC_L` and `MAGIC_R` type depends on the previous keys, e.g. <kbd>S</kbd> <kbd>MAGIC_L</kbd> → « sc » or <kbd>B</kbd> <kbd>E</kbd> <kbd>MAGIC_L</kbd> → « between ». The rules are in [`magic_rules.h`](magic_rules.h).
 - **Adaptive keys**: some keys change after certain letters to make some bigrams more comfortable to type, e.g. <kbd>C</kbd> <kbd>P</kbd> → « ck ».
 - **Repeat keys**: `QK_REP` repeats the last key and `REP2` the last two.
 - **Caps word**: more lightweight hand-rolled implementation based on caps lock instead of weak shifts ; double tap the one-shot Shift to activate.
