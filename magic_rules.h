@@ -378,11 +378,6 @@ static const char magic_right_rules[] =
     // Make typing « update » and « updating » more comfortable.
     RULE("up", "date")
 
-    // rationale: avoid SFB.
-    // ngram: « pd » (0.01643%)
-    // examples: « update »,  « pdf »,  « pdt »,  « dropdown »,  « pd.DataFrame »
-    RULE("p", "d")
-
     // MAGIC_R after a space types « the »: make it easier to type « there » and
     // « these » without SFS.
     RULE(" ther", "e")
