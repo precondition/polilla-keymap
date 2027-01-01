@@ -191,10 +191,16 @@ static const char magic_left_rules[] =
     // examples: « vb » (enter visual mode, go back once), « file.vb », « VB.NET », « VBA »
     RULE("v", "b")
 
-    // rationale: avoid row skip scissor.
-    // ngram: « wo » (0.07773%)
-    // examples: « work »,  « two »,  « won't »,  « word »
-    RULE("w", "o")
+    // rationale: typing reduction, avoid ring-pinky outer row skip and SFS.
+    // ngram: « would␣ »
+    // examples: « would be »,  « would have »
+    /*
+     * With its space to avoid a left thumb SFB: 89% of « ould » come before a space,
+     * and 7% before the « n » of « wouldn't », « couldn't », etc.
+     * MAGIC_R can follow: W, MAGIC_L, MAGIC_R gives « would the ».
+     * Replaces « wo » (0.07773%), which was there to avoid a row skip scissor.
+     */
+    RULE("w", "ould ")
 
     // rationale: avoid SKB and SFB.
     // ngram: « xx » (0.02115%)
@@ -364,7 +370,7 @@ static const char magic_right_rules[] =
      */
     RULE("n", "al")
 
-    // rationale: avoid SFB.
+    // rationale: avoid row skip scissor.
     // ngram: « ow » (0.10844%)
     // examples: « how »,  « know »,  « down »,  « now »,  « Windows »
     RULE("o", "w")
@@ -397,10 +403,15 @@ static const char magic_right_rules[] =
     // examples: « msg », « disgusted »,  « disguised »
     RULE("s", "g")
 
-    // rationale: avoid ring-pinky outer row skip and SFS.
-    // ngram: « would » (0.07580%)
-    // examples: « would »,  « wouldn't »
-    RULE("w", "ould")
+    // rationale: typing reduction and avoid the outward roll from the bottom row to
+    // the top one.
+    // ngram: « way » (0.01536%)
+    // examples: « way »,  « always »,  « away »,  « anyway »
+    /*
+     * Without a space because only 56% of « way » come before one, and 31% come
+     * before « s ». It is on MAGIC_R because MAGIC_L and KC_SPC would be a SFB.
+     */
+    RULE("w", "ay")
 
     // rationale: avoid SKB and SFB.
     // ngram: « qq » (0.01282%)
