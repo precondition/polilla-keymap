@@ -178,6 +178,15 @@ static const char magic_left_rules[] =
     // examples: « :q!⏎ »
     RULE("q", "!")
 
+    // rationale: typing reduction, avoid redirect and typos.
+    // ngram: « trans » (0.01436%)
+    // examples: « translate », « transfer », « transaction », « transparent »
+    /*
+     * The left hand goes from the index to the pinky and back, so the A of the right hand
+     * often comes before R, e.g. « tarnsport ». MAGIC_R still types « tree ».
+     */
+    RULE("tr", "ans")
+
     // rationale: avoid SFB and SKB.
     // ngram: « rr » (0.09392%)
     // examples: « bizarre », « correct », « erreur », « array »
