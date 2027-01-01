@@ -301,12 +301,20 @@ static const char magic_right_rules[] =
     // examples: « skip », « duplicate »
     /*
      * MAGIC_L still types « t », but « o » after « ka ».
-     * Not for « da », where MAGIC_R is useful to type « data␣ » without a left thumb SFS,
-     * nor « va », « ku », « di », « bi » and « bu », which come more often before « t ».
+     * Not for « da », where MAGIC_R types « data », nor « va », « ku », « di », « bi »
+     * and « bu », which come more often before « t ».
      * This must stay before the rules of « a », « i » and « u ».
      */
     RULE("k" ANY_OF("ai"), "p")
     RULE("du", "p")
+
+    // rationale: avoid SFS and reduce typing.
+    // ngram: « data » (0.02333%)
+    // examples: « data », « database », « metadata »
+    /*
+     * MAGIC_L still types « t », e.g. « date », « validation ».
+     */
+    RULE("da", "ta")
 
     // rationale: avoid SFB.
     // ngram: « ao » (0.00980%)
