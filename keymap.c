@@ -379,16 +379,6 @@ static uint8_t resolve_prev_rep(uint8_t i) {
     return i;
 }
 
-static bool is_letter_keycode(uint16_t keycode) {
-    switch (keycode & 0xFF) {
-        case KC_A ... KC_Z:
-            return true;
-
-        default:
-            return false;
-    }
-}
-
 static bool is_vowel_keycode(uint16_t keycode) {
     switch (GET_TAP_KC(keycode)) {
         case KC_A: case KC_E: case KC_I: case KC_O: case KC_U: case KC_Y:
@@ -751,11 +741,7 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
         retv = true;
         break;
 
-    // Adaptive swap: L_X L_N, with a vowel in between
-    // To eliminate the SFS-1 of « lan », « len », « lin », « lon », etc. N types the X
-    // of « relax », « flex », etc. The other half is in the case of KC_X.
-    // Not after a repeated L, e.g. « fallen »: it would replace the SFS-2 of L and N
-    // by the SFS-1 of QK_REP and X.
+    // The other half of the L_X L_N adaptive swap, see the case of KC_X.
     case HOME_N:
         // Not when it is held for Alt
         if (record->event.pressed && record->tap.count > 0 && is_after_l_vowel(record)) {
@@ -767,22 +753,14 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
         retv = true;
         break;
 
-    // Adaptive swap: I_X I_Y
-    // To eliminate the SFS on the common « i_y » skipgram.
+    // Adaptive swap: L_X L_N, with a vowel in between
+    // To eliminate the SFS-1 of « lan », « len », « lin », « lon », etc. X types their
+    // N, and N types the X of « relax », « flex », etc., see the case of HOME_N.
+    // Not after a repeated L, e.g. « fallen »: it would replace the SFS-2 of L and N
+    // by the SFS-1 of QK_REP and X.
     case KC_X:
-    case KC_Y:
-        if (record->event.pressed && keycode == KC_X && is_after_l_vowel(record)) {
+        if (record->event.pressed && is_after_l_vowel(record)) {
             summon_replacement(KC_N);
-            has_summoned = true;
-            retv = false;
-            break;
-        }
-        if (record->event.pressed
-                && is_within_adaptive_key_term(record)
-                && get_last_mods() == get_mods()
-                && is_letter_keycode(prev_keycode(0))
-                && GET_TAP_KC(prev_keycode(1)) == KC_I) {
-            summon_replacement(keycode == KC_X ? KC_Y : KC_X);
             has_summoned = true;
             retv = false;
             break;

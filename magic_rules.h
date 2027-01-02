@@ -305,6 +305,19 @@ static const char magic_left_rules[] =
 
 static const char magic_right_rules[] =
     // rationale: avoid SFS.
+    // ngram: « i_y » (0.05519%), mostly « ity » (0.03958%), « ify » (0.00311%),
+    // « ily » (0.00281%) and « iry » (0.00213%)
+    // examples: « city », « specify », « daily », « IPython », « eikyou » (影響), « tiny »
+    /*
+     * Not for « rip », e.g. « subscription », nor the other « in », « ic », « is »
+     * and « iv », where MAGIC_R types « final », « services », etc.
+     * This must stay before the rules of the last letter alone.
+     */
+    RULE("rip", "tion")
+    RULE("i" ANY_OF("bdfgklmprt"), "y")
+    RULE("tin", "y")
+
+    // rationale: avoid SFS.
     // ngram: « kip » (0.00335%), « kap » (0.00201%), « dup » (0.00194%)
     // examples: « skip », « duplicate »
     /*
@@ -357,11 +370,6 @@ static const char magic_right_rules[] =
      * is a lot more frequent and annoying to type.
      */
     RULE("d", "escription")
-
-    // rationale: avoid SFS.
-    // ngram: « ify » (0.00332%)
-    // examples: « specify »,  « modify »,  « simplify »
-    RULE("if", "y")
 
     // rationale: avoid SFB.
     // ngram: « f" » (TODO%)
